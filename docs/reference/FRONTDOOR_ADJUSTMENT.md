@@ -1,11 +1,9 @@
 # Front-door adjustment in a DAG
 
-`find_frontdoor_adjustment_set` finds the largest set satisfying the graphical
-front-door criterion for disjoint, nonempty treatment and outcome sets. Use
-`allowed` to restrict candidate mediators and `required` to enforce inclusion.
-This implements Algorithms 1–2 of Wienöbst, van der Zander and Liśkiewicz
-(AAAI 2024). [Proceedings](https://doi.org/10.1609/aaai.v38i18.30043) ·
-[Extended version v4, §3](https://arxiv.org/html/2211.16468v4#S3)
+CGA implements constrained front-door search and validation on a DAG using
+Algorithms 1–2 of Wienöbst, van der Zander and Liśkiewicz (AAAI 2024).
+[Proceedings](https://doi.org/10.1609/aaai.v38i18.30043) ·
+[Extended version v4, §3, Algorithms 1–2 and Theorems 1–2](https://arxiv.org/html/2211.16468v4#S3)
 
 ```python
 from causal_graph_algorithms import (
@@ -24,27 +22,24 @@ assert frontdoor_adjustment_set_is_valid(
 )
 ```
 
-Keep latent vertices such as `U` in the DAG and exclude them from `allowed`.
-The DAG type stores topology. Omitting `allowed` makes every non-endpoint
-vertex eligible, including any latent vertex. `required` defaults to the empty
-set. Both constraint sets contain graph vertices, exclude the endpoints, and
-satisfy `required ⊆ allowed`, using the default allowed set when omitted.
+Pass a label or an iterable of labels for each vertex set. Both functions require
+nonempty, disjoint treatment and outcome sets. Use `allowed` to restrict candidate
+mediators and `required` to mandate inclusion. Keep latent vertices in the DAG
+and exclude them from `allowed`.
+By default, `allowed` contains all non-endpoint vertices, including latent ones,
+and `required` is empty. Both constraint sets must contain only graph vertices
+outside the endpoints, with `required ⊆ allowed`.
 
-The finder returns a `frozenset` that contains every other admissible
-front-door set. An empty `frozenset` is a valid result when no mediator is
-needed and no nonempty set satisfies the constraints. `None` means no set
-satisfies the front-door criterion within the given constraints.
-`FrontdoorAdjustmentDomainError` reports a malformed query. The Boolean
-validator returns `False` for a candidate that overlaps an endpoint or fails
-the criterion. It raises `FrontdoorAdjustmentDomainError` for an unsupported
-graph, invalid endpoints, or an unknown vertex.
+The finder returns the valid `frozenset` that contains every admissible front-door
+set. `frozenset()` is a valid empty result. `None` means no valid set meets the
+constraints. The validator returns `False` if a candidate overlaps an endpoint
+or fails the criterion. Both functions raise `FrontdoorAdjustmentDomainError`
+for unsupported graph types, invalid endpoints, or unknown vertices. The finder
+also raises it for invalid constraint sets.
 
-The search first checks d-separation from treatments after cutting outgoing
-arrows from treatments. It then prunes the remaining candidates with an arrival-state
-search from the outcomes, enforcing d-separation from outcomes given treatments
-after cutting the candidates' outgoing arrows. A final directed search checks
-whether the remaining set intercepts every proper causal path. The graph passes
-take `O(|V| + |E|)` time. [Algorithms 1–2 and Theorems 1–2](https://arxiv.org/html/2211.16468v4#S3)
-
-The result answers the graphical front-door criterion in the supplied DAG.
-Section 4 of the paper treats inclusion-minimal search separately.
+The search filters by d-separation from treatments after cutting outgoing
+arrows from treatments. An arrival-state search from the outcomes prunes
+candidates to enforce d-separation from outcomes given treatments after cutting
+the candidates' outgoing arrows. A final directed search checks that the result
+intercepts every proper causal path. These graph passes take `O(|V| + |E|)` time.
+Inclusion-minimal search is a separate algorithm. [Extended version v4, §4](https://arxiv.org/html/2211.16468v4#S4)
