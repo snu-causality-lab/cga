@@ -39,6 +39,58 @@ result = identify_causal_effect(graph, outcomes="Y", interventions="X")
 assert isinstance(result, IdentifiedEffect)
 ```
 
+### Simplify an observational ID formula
+
+Call `simplify_identification_formula` with an `IdentifiedEffect` from
+ordinary ID. The returned expression is equal to the original for any
+strictly positive finite observational joint compatible with the result's DAG
+or ADMG. Simplification is optional and leaves the original ID result intact.
+
+Figure 3 of Tikka and Karvanen (2017) simplifies the ID expression
+\(\sum_{y,z}P(y)P(z\mid y)P(x\mid y,z,w)\) to
+\(\sum_z P(z)P(x\mid z,w)\). The graph entails \(Y\perp W\mid Z\).
+[Paper §5](https://www.jmlr.org/papers/volume18/16-166/16-166.pdf#page=14)
+
+```python
+from causal_graph_algorithms import (
+    DAG,
+    IdentifiedEffect,
+    Probability,
+    Product,
+    Summation,
+    identify_causal_effect,
+    simplify_identification_formula,
+)
+
+edges = "Y --> Z; Y --> X; Z --> W; Z --> X; W --> X"
+result = identify_causal_effect(DAG.from_text(edges), outcomes="X", interventions="W")
+assert isinstance(result, IdentifiedEffect)
+expected = Summation("Z", Product((Probability("Z"), Probability("X", ("Z", "W")))))
+assert simplify_identification_formula(result) == expected
+
+changed = DAG.from_text(edges + "; Y --> W")
+changed_result = identify_causal_effect(changed, outcomes="X", interventions="W")
+assert isinstance(changed_result, IdentifiedEffect)
+assert simplify_identification_formula(changed_result) is changed_result.formula
+```
+
+The pass considers sums of ordinary probability factors. To remove a bound
+variable \(Y\), it starts with the unique factor \(P(Y\mid C)\). At a factor
+\(P(A\mid Y,D)\), it aligns the conditioning sets by checking
+\(Y\perp C\mathbin{\triangle}D\mid C\cap D\) when \(C\ne D\). The chain rule
+then emits \(P(A\mid D)\) and carries forward \(P(Y\mid A,D)\). Summing this
+last conditional over \(Y\) contributes one. A rewrite applies only when
+every factor involving \(Y\) can be processed and every other variable in
+the body remains present. The pass visits affected factors in the graph's
+directed topological order and retains their relative order in the output.
+Exact rational SCM tests evaluate both expressions
+against the intervention in the paper example and check the graph with
+\(Y\to W\).
+
+The pass covers this restricted chain-rule transformation. The paper's
+general simplification-set search and quotient cancellation are beyond
+this API's scope.
+
 ## Equivalence classes
 
 - `identify_pag_causal_effect` covers marginal intervention effects in a

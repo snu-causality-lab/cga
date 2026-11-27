@@ -158,6 +158,7 @@ from .fixing import (
     intrinsic_set_is_valid,
     intrinsic_sets,
 )
+from .formula_simplification import simplify_identification_formula
 from .generalized_identification import (
     GeneralizedIdentificationResult,
     GeneralizedNonIdentificationWitness,
@@ -594,6 +595,7 @@ __all__ = [
     "runge_optimal_adjustment",
     "selection_adjustment_pair_is_valid",
     "sequential_adjustment_is_valid",
+    "simplify_identification_formula",
     "smucler_adjustment_set",
     "tian_adjustment_to_uca",
     "value_expression_to_tex",
