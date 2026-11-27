@@ -10,7 +10,7 @@ class FrontdoorSupportError(ValueError):
     """The observations omit a treatment or cell needed by the query."""
 
 
-_Level = str | Real
+_Level = str | int | Real
 
 
 def _level(value: object, role: str) -> _Level:
@@ -18,7 +18,7 @@ def _level(value: object, role: str) -> _Level:
         return value
     if isinstance(value, Integral):
         return int(value)
-    if isinstance(value, Real) and -inf < value < inf:
+    if isinstance(value, Real) and value == value and value not in (-inf, inf):
         return value
     raise ValueError(f"{role} requires string labels or finite real levels")
 
