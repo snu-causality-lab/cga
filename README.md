@@ -1,28 +1,44 @@
 # Causal Graph Algorithms
 
-Causal Graph Algorithms implements published methods for causal graphs in Python. The C11 library provides selected bounded graph operations.
+Given a causal graph, use CGA to check graphical separation, find covariates to adjust for, or derive a symbolic formula for a treatment effect. CGA implements published graph algorithms in Python and provides a C11 library for selected operations.
 
-```python
-from causal_graph_algorithms import DAG, d_separated, find_adjustment_set
-
-graph = DAG.from_text("Z --> X --> Y; Z --> Y")
-assert not d_separated(graph, "X", "Y", given="Z")
-assert find_adjustment_set(graph, interventions="X", outcomes="Y").vertices == ("Z",)
-```
+- [Quickstart](docs/QUICKSTART.md) follows one treatment effect through adjustment and identification with observational and experimental data.
+- [Choose an algorithm](docs/CHOOSE_AN_ALGORITHM.md) matches your query, graph type, and available distributions to a Python function and explains its results.
 
 ## Install
 
-Use Python 3.11 or later. To use the APIs documented in this checkout, install from its root.
+CGA is in alpha and requires Python 3.11 or later. Clone or download this version of the source and run the following from its root to use the APIs described here.
 
 ```sh
 python -m pip install .
 ```
 
-For a released wheel, see the API references at its source tag. [GitHub releases](https://github.com/snu-causality-lab/cga/releases)
+For a published Python wheel, download the `.whl` from [GitHub Releases](https://github.com/snu-causality-lab/cga/releases) and install it with `python -m pip install path/to/downloaded.whl`. Match the version in the filename to its `v`-prefixed [source tag](https://github.com/snu-causality-lab/cga/tags) for that version's documentation.
 
-Follow one effect through adjustment, observational identification and experimental identification in the [Quickstart](docs/QUICKSTART.md). To find the right operation for a graph and data source, use the [algorithm guide](docs/CHOOSE_AN_ALGORITHM.md).
+[Build the C11 library from source](docs/native.md)
+
+## Find an adjustment set
+
+Suppose `Z` is a common cause of treatment `X` and outcome `Y`. Ask which covariates to adjust for when estimating the effect of `X` on `Y`.
+
+```python
+from causal_graph_algorithms import AdjustmentSet, DAG, find_adjustment_set
+
+graph = DAG.from_text("Z --> X --> Y; Z --> Y")
+result = find_adjustment_set(graph, interventions="X", outcomes="Y")
+
+assert isinstance(result, AdjustmentSet)
+print(result.vertices)  # ('Z',)
+```
+
+In the [front-door example](docs/QUICKSTART.md#identify-the-effect-through-a-mediator), CGA derives a formula for a graph with no ordinary adjustment set.
 
 ## Algorithms and references
+
+The references give each method's source, supported inputs, and result semantics.
+
+<details>
+<summary>Browse the full algorithm catalog</summary>
 
 | Topic | Operations and contracts |
 | --- | --- |
@@ -41,7 +57,7 @@ Follow one effect through adjustment, observational identification and experimen
 | Counterfactuals | Single-world templates and identification, experiment source selection for given factors, and counterfactual rule checks. [SWIG](docs/reference/SWIG.md) · [Identification](docs/reference/PUBLISHED_IDENTIFICATION.md#counterfactuals) · [CTFIDU source selection](docs/reference/CTFIDU_SOURCE.md) · [Calculus](docs/reference/COUNTERFACTUAL_CALCULUS.md) |
 | C11 library | Separation, projection, ancestral graph checks, MAG equivalence, loyal equivalent graph enumeration, and DAG adjustment validity. [Native API and bounds](docs/native.md) |
 
-Results retain the assumptions and failure meanings of their operation. An empty adjustment set can be a successful result. Identification returns symbolic expressions with their declared probability sources. The caller supplies the distributions and causal premises needed to interpret a result.
+</details>
 
 ## Verification
 
@@ -56,7 +72,8 @@ With Make and a C11 compiler that supports ASan and UBSan, `make test` runs the 
 
 The [release guide](docs/RELEASING.md) covers versioning and running the Quickstart from an installed wheel.
 
-### Lean replays
+<details>
+<summary>Replay the Lean separation results</summary>
 
 In a checkout of the [matching Lean revision](https://github.com/snu-causality-lab/open-causal-science/tree/fb92293741a2aac754c07193eb369d995d28745b), use the pinned toolchain to export the verdicts.
 
@@ -73,14 +90,13 @@ python tests/compare_lean_mseparation.py /path/to/m-separation.json
 python tests/compare_lean_dseparation.py /path/to/d-separation.json
 ```
 
-The [mixed-graph worklist proof and replay](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/cga.md#compare-the-mixed-graph-arrival-search)
-also cover bow-capable ADMGs and ancestral graphs with undirected edges. Generate
-`mixed-separation.json` with the linked Lean exporter and replay it against CGA
-and the independent simple-edge-path oracle.
+The [mixed-graph worklist proof and replay](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/cga.md#compare-the-mixed-graph-arrival-search) also cover bow-capable ADMGs and ancestral graphs with undirected edges. Generate `mixed-separation.json` with the linked Lean exporter and replay it against CGA and the independent simple-edge-path oracle.
 
 ```sh
 python tests/compare_lean_mixed_separation.py /path/to/mixed-separation.json
 ```
+
+</details>
 
 ## License
 
