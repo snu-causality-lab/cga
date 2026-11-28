@@ -25,8 +25,10 @@ IDC applies do-calculus Rule 2 and records any hedge for the reduced joint query
 
 For gID and c-gID, each entry in `experiment_interventions` supplies the full
 kernel at every assignment of that target. For example, `((), ("X",))` supplies
-the observational joint and the kernel for intervening on `X`. Strict positivity
-of the full observational distribution and finite observed domains are premises
+the observational joint and the kernel for intervening on `X`. An empty
+collection supplies no source. The routines deduplicate targets and order them
+by target size, then by graph vertex order. Strict positivity of the full
+observational distribution and finite observed domains are premises
 even when observation is absent from the input. c-gID checks each condition
 candidate `z` by cutting outgoing arrows at `z` and separating the singleton
 `{z}` from the outcomes, as required by Rule 2. The printed MaxBI line 5 uses

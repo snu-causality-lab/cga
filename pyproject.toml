@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "causal-graph-algorithms"
-version = "0.2.0a1"
+version = "0.3.0.dev0"
 description = "Causal graph algorithms for separation, adjustment, equivalence and identification"
 readme = "README.md"
 license = "MIT"

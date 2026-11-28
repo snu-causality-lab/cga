@@ -20,6 +20,8 @@ python -m pip install .
 
 For a released wheel, see the API references at its source tag. [GitHub releases](https://github.com/snu-causality-lab/cga/releases)
 
+Follow one effect through adjustment, observational identification and experimental identification in the [Quickstart](docs/QUICKSTART.md). To find the right operation for a graph and data source, use the [algorithm guide](docs/CHOOSE_AN_ALGORITHM.md).
+
 ## Algorithms and references
 
 | Topic | Operations and contracts |
@@ -51,6 +53,8 @@ python -m pytest
 ```
 
 With Make and a C11 compiler that supports ASan and UBSan, `make test` runs the Python suite, C contracts and differential checks.
+
+The [release guide](docs/RELEASING.md) covers versioning and running the Quickstart from an installed wheel.
 
 ### Lean replays
 
