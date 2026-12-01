@@ -68,7 +68,7 @@ python -m pip install -e '.[test]'
 python -m pytest
 ```
 
-With Make and a C11 compiler that supports ASan and UBSan, `make test` runs the Python suite, C contracts and differential checks.
+With Make and a C11 compiler that supports ASan and UBSan, `make test PYTHON=python` runs the Python suite, C contracts, differential checks, and sanitizer checks.
 
 The [release guide](docs/RELEASING.md) covers versioning and running the Quickstart from an installed wheel.
 

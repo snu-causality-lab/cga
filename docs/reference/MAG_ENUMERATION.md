@@ -1,8 +1,19 @@
 # Exhaustive MAG enumeration
 
-`enumerate_mags` generates maximal ancestral graphs (MAGs), not a Markov equivalence class. Use it to build small exhaustive graph collections; use `list_mag_equivalence_class` when a `ClosedPAG` already specifies the class of interest.
+Use `enumerate_mags` to generate the full small-graph universe or one
+representative per isomorphism orbit. To list the members of one Markov
+equivalence class, construct `pag = ClosedPAG.from_mag(mag)` from a
+validated `MaximalAncestralGraph` and call
+`list_mag_equivalence_class(pag, max_members=...)`. This lists the full
+class, including any members with undirected edges. For the no-selection
+PAG view used in causal identification, use `CausalPAG.from_mag(mag)`
+on a MAG with no undirected edges. [PAG identification](PUBLISHED_IDENTIFICATION.md#equivalence-classes)
 
-The class-listing regression reproduces [Wang, Du and Zhou (2025), Figure 1](https://proceedings.mlr.press/v267/wang25y.html) and records the independently checked class and background-knowledge counts in its [fixture](../../tests/fixtures/papers/wang_du_zhou_2025_figure1.json).
+The class-listing regression reproduces Figure 1 of Wang, Du and Zhou
+(2025). It independently checks the class size and the count of members
+satisfying the illustrated background knowledge. [Paper](https://proceedings.mlr.press/v267/wang25y.html) ·
+[Fixture](../../tests/fixtures/papers/wang_du_zhou_2025_figure1.json) ·
+[Class-listing tests](../../tests/python/test_mag_listing_contract.py)
 
 ## Use
 
@@ -41,7 +52,11 @@ For node positions `0,1,…`, pairs are ordered `(0,1), (0,2), (1,2), (0,3), …
 
 `max_output` is an output budget, not silent truncation. After yielding that many graphs, discovering an additional graph that would otherwise be emitted raises `MAGListingResourceLimitError`; isomorphism-rejected candidates do not consume the budget. Previously yielded graphs remain valid, but their collection is incomplete. If the universe has exactly the budgeted size, iteration ends normally. Even `n=0` has one output, so a zero budget raises on the first `next()`. Both `MAGListingDomainError` and `MAGListingResourceLimitError` are imported from `causal_graph_algorithms`.
 
-To intentionally inspect only a prefix, use `itertools.islice(enumerate_mags(...), count)`. Stopping early cannot establish completeness; neither can merely receiving exactly `max_output` graphs. Only normal exhaustion establishes that the selected universe was fully enumerated. The existing `list_mag_equivalence_class(..., max_members=...)` instead returns a complete tuple atomically, or raises without returning a partial tuple.
+Use `itertools.islice(enumerate_mags(...), count)` to inspect a prefix.
+Only normal exhaustion establishes completeness, including when exactly
+`max_output` graphs have been yielded. The class listing returns a complete
+tuple or raises `MAGListingResourceLimitError` when the class exceeds
+`max_members`.
 
 Neither output budget bounds search work, working memory or elapsed time. Search uses explicit stacks, incremental directed-reachability masks, monotone ancestral-violation pruning, and exact canonical checks at completed vertex groups. Permutations are explored lazily with prefix comparisons and interchangeable-vertex pruning; there is no factorial permutation table or output-sized deduplication set. Memory is independent of how many outputs have already been consumed, unless the caller retains them. Enumeration remains exponential in the number of vertex pairs, and difficult isomorphism checks can require factorial work. This is a small-graph API, without a polynomial-delay or large-graph performance guarantee.
 
@@ -70,7 +85,8 @@ The [oracle tests](../../tests/python/test_mag_enumeration_oracle.py) compare ex
 | Full, including undirected | 4 | 3,045 | 183 | 592 | 1,603 |
 | Full, including undirected | 5 | 379,052 | 3,867 | 17,617 | 66,512 |
 
-Run from the repository root after [installing the package and development requirements](../../README.md#verification):
+Install the package with its test dependencies and run from the repository
+root. [Verification setup](../../README.md#verification)
 
 ```console
 python -B -m pytest -p no:cacheprovider tests/python/test_mag_enumeration_contract.py tests/python/test_mag_enumeration_oracle.py -q

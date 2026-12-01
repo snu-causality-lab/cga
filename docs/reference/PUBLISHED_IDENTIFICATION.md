@@ -1,14 +1,17 @@
 # Identification, fixing, and selection recovery
 
-The identification and recovery functions below construct symbolic probability
-expressions from graphs and declared data sources. A `Probability` leaf
-describes an available observational, intervention, or selected source.
-`Product`, `Summation`, and `Ratio` combine those leaves.
-Use `probability_expression_to_tex(result.formula)` to render a returned formula.
-The caller supplies the underlying distributions, support and model
-assumptions needed to interpret it.
+Identification and recovery construct symbolic expressions from graphs and
+declared data sources. `Probability` leaves name terms from observational,
+intervention, or selected distributions. `Product`, `Summation`, and `Ratio`
+combine them. Use `probability_expression_to_tex(result.formula)` for these
+formulas and `value_expression_to_tex(result.formula)` for counterfactual
+event formulas. The caller supplies the distributions, support, and causal
+assumptions needed to evaluate a formula.
 
 ## Known DAGs and acyclic directed mixed graphs
+
+These functions accept `DAG` and `AcyclicDirectedBidirectedGraph`, including
+ADMGs with bows.
 
 | Operation | Query and source | Basis |
 | --- | --- | --- |
@@ -23,16 +26,22 @@ the result for the full query. The tests include the [exact-query hedge
 example](../../tests/fixtures/papers/shpitser_2023_figure1c_hedge_counterexample.json).
 IDC applies do-calculus Rule 2 and records any hedge for the reduced joint query.
 
-For gID and c-gID, each entry in `experiment_interventions` supplies the full
-kernel at every assignment of that target. For example, `((), ("X",))` supplies
-the observational joint and the kernel for intervening on `X`. An empty
-collection supplies no source. The routines deduplicate targets and order them
-by target size, then by graph vertex order. Strict positivity of the full
-observational distribution and finite observed domains are premises
-even when observation is absent from the input. c-gID checks each condition
-candidate `z` by cutting outgoing arrows at `z` and separating the singleton
-`{z}` from the outcomes, as required by Rule 2. The printed MaxBI line 5 uses
-different sets for this check. The code then runs gID on the reduced joint query.
+For gID and c-gID, each entry in `experiment_interventions` declares a full
+kernel over the other vertices at every assignment of that target. For example,
+`((), ("X",))` declares the observational joint and the kernel for intervening
+on `X`. An empty collection declares no source. Both routines deduplicate
+targets and order them by target size, then by graph vertex order. They assume
+finite observed domains, compatible sources, and a strictly positive
+observational joint even when observation is unavailable as a source.
+
+c-gID applies Rule 2 to each conditioning vertex `z`. It removes edges
+with arrowheads at `X` and directed edges out of `z`, then tests whether
+`{z}` and `Y` are m-separated given `X` and the other conditioning
+vertices. The printed MaxBI line 5 uses different sets for
+this check. c-gID runs gID on the reduced joint query and returns any
+nonidentification witness for that query. If `max_rule_two_checks` prevents
+completion, it raises `ConditionalGeneralizedBudgetExceeded`.
+[MaxBI and Figure 2 regression fixture](../../tests/fixtures/papers/kivva_2023_cgid.json)
 
 ```python
 from causal_graph_algorithms import DAG, IdentifiedEffect, identify_causal_effect
@@ -90,11 +99,14 @@ checker and checks Figures 4 and 5 in Lean. [OCS paper record](https://github.co
 
 - `identify_pag_causal_effect` covers marginal intervention effects in a
   no-selection `CausalPAG`. It uses the possible-descendant criterion in the
-  extended IDP algorithm. [Jaber, Ribeiro, Zhang, and Bareinboim, R-86](https://causalai.net/r86.pdf)
-- `identify_mpdag_causal_effect` applies the MPDAG identification condition
-  and constructs the bucket factorization when it succeeds. `enumerate_mpdag_effects`
-  implements the IDGraphs split into subclasses that each identify the effect.
-  Both operations use the fully observed underlying DAG model.
+  extended IDP algorithm. `NonIdentifiedPAGEffect` records the target and
+  kernel vertices of the terminal IDP step.
+  [Jaber, Ribeiro, Zhang, and Bareinboim, R-86](https://causalai.net/r86.pdf)
+- `identify_mpdag_causal_effect` accepts `DAG`, `CPDAG`, and `MPDAG` in the
+  fully observed DAG model. It returns a bucket factorization or a
+  `NonIdentifiedMPDAGEffect` with a proper possibly causal path starting with
+  an undirected edge. `enumerate_mpdag_effects` uses the same graph views for
+  the IDGraphs split into subclasses that each identify the effect.
   [Perković, UAI 2020](https://proceedings.mlr.press/v124/perkovic20a.html),
   [Guo and Perković, AISTATS 2021](https://proceedings.mlr.press/v130/guo21c.html)
 
@@ -116,37 +128,53 @@ identification expression and its factors. [Jung, Tian, and Bareinboim, NeurIPS 
 
 ## Selection recovery
 
+Use a known DAG or ADMG and a `Probability` for the complete selected joint,
+with the value of one directed sink fixed. The other vertices are the
+variables of that joint. Declare any same-population margin as an unconditional
+`Probability` over a subset of those variables. The caller supplies compatible
+distributions and support for the ratios in the formulas.
+
 - `recover_conditional_distribution` implements the conditional recovery
-  criterion for data observed at one fixed selection event.
+  criterion. It can also read a conditional distribution from an unconditional
+  joint.
   [Bareinboim, Tian, and Pearl, 2014](https://ftp.cs.ucla.edu/pub/stat_ser/r425.pdf)
 - `selection_adjustment_pair_is_valid`, `find_selection_adjustment_pair`, and
   `iter_selection_adjustment_pairs` use constructive adjustment pairs with
   selected data and an optional same-population margin.
   [Correa, Tian, and Bareinboim, 2018](https://causalai.net/r29.pdf)
 - `recover_causal_effect` performs selected-only RC. When the declared input is
-  unconditional it uses ordinary ID. The tests include a six-vertex
-  [selected-only example](../../tests/fixtures/papers/correa_tian_bareinboim_2019_rc.json)
-  with a recovery expression beyond selected-only RC.
+  unconditional it uses ordinary ID. Both recovery calls return
+  `RecoveredDistribution` on success or `RecoveryNotEstablished` when their
+  route leaves recovery unresolved. In the six-vertex regression, RC stops
+  and a selected-only adjustment pair still gives a recovery formula.
+  [Regression fixture](../../tests/fixtures/papers/correa_tian_bareinboim_2019_rc.json) ·
   [Bareinboim and Tian, 2015](https://ftp.cs.ucla.edu/pub/stat_ser/r445.pdf),
   [Correa, Tian, and Bareinboim, 2019](https://causalai.net/r38.pdf)
-- `recover_causal_effect_with_external_data` uses IDSB/RCE on a complete
-  selected joint and an optional same-population joint margin. The selected
-  source is a `Probability` conditioned on one fixed directed sink. A returned
-  `RecoveredExternalEffect` supplies a formula. `ExternalRecoveryNotEstablished`
-  records that this route produced none. The premises for a returned formula
-  include compatible sources and support for its ratios.
+- `recover_causal_effect_with_external_data` uses IDSB/RCE and accepts
+  an optional population margin. It requires selected data and returns
+  `RecoveredExternalEffect` with a formula or `ExternalRecoveryNotEstablished`.
   [Correa, Tian, and Bareinboim, 2019](https://causalai.net/r38.pdf)
 
-A recovery budget exception reports resource exhaustion. A failed adjustment
-pair search reports exhaustion of the criterion's admissible pair set.
+`RecoveryBudgetExceeded` reports resource exhaustion. `NoSelectionAdjustmentPair`
+means the criterion admits no adjustment pair within the supplied constraints.
 
 ## Counterfactuals
 
-The counterfactual value API represents explicit hard-intervention assignments
-and events. `identify_counterfactual` and `identify_conditional_counterfactual`
-apply the unit and contradiction rules and reduce supported single-world
-queries to ID, IDC or gID. Out-of-scope queries can return
-`UnresolvedCounterfactual`. The
-[counterfactual calculus](COUNTERFACTUAL_CALCULUS.md) describes the independent-root
-model class, AMWN separation, and the three rule checks from Correa and
-Bareinboim's ICML 2025 paper.
+`identify_counterfactual` and `identify_conditional_counterfactual` take a
+known DAG or ADMG, explicit counterfactual events, a finite categorical state
+space for each vertex, and [declared sources](#known-dags-and-acyclic-directed-mixed-graphs).
+Self-intervention and contradiction checks can settle an event without data.
+The remaining single-world route uses gID. With nontrivial conditioning,
+it tries IDC when observation is declared and falls back to a ratio of
+gID formulas.
+
+`IdentifiedCounterfactual` and `IdentifiedConditionalCounterfactual` carry a
+formula and its definedness premises. Conditional formulas apply on positive
+evidence. A logically impossible conditioning event gives
+`UndefinedCounterfactualCondition`. `UnresolvedCounterfactual` records an
+unsupported query or a route that failed to identify it.
+
+For graph construction, use the [single-world intervention template](SWIG.md).
+For the fixing plan of an existing factor, use [CTFIDU source selection](CTFIDU_SOURCE.md).
+For AMWN separation and the three rules of Correa and Bareinboim's ICML 2025
+paper, use the [counterfactual calculus](COUNTERFACTUAL_CALCULUS.md).

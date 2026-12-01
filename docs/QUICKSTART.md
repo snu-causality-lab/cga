@@ -1,9 +1,9 @@
 # Quickstart
 
 How does intervening on `X` change the distribution of `Y`? The examples
-hold the query `P(Y | do(X))` fixed while varying the graph and available
-data. Install CGA and run the Python blocks in order.
-[Installation](../README.md#install)
+hold the query `P(Y | do(X))` fixed while varying the graph and the available
+distributions. [Install CGA](../README.md#install) from this checkout or its
+matching wheel, then run the blocks in order in one Python session.
 
 ## Find an adjustment set
 
@@ -43,8 +43,7 @@ Adjust for `Z` by averaging `P(Y | X, Z)` over `P(Z)`. An
 ## Identify the effect through a mediator
 
 Now `M` mediates the effect, and `X <-> Y` represents unmeasured
-confounding. A validated acyclic directed mixed graph accepts both edge
-types.
+confounding. Use an acyclic directed mixed graph to represent both edge types.
 
 ```python
 frontdoor = AcyclicDirectedBidirectedGraph.from_text("X --> M --> Y; X <-> Y")
@@ -58,9 +57,9 @@ assert (identified.interventions, identified.outcomes) == (("X",), ("Y",))
 print(probability_expression_to_tex(identified.formula))
 ```
 
-`AdjustmentNotFound` reports failure of ordinary adjustment. ID returns the
-front-door expression in terms of the observed joint. The LaTeX formatter
-displays this symbolic expression.
+`AdjustmentNotFound` reports failure of ordinary adjustment. ID takes the
+graph and query labels and returns the front-door expression. You can evaluate
+it from the observational joint.
 
 $$
 \sum_m P(m\mid x)\sum_{x'} P(x')P(y\mid x',m).
@@ -89,10 +88,10 @@ overlapping intervention and outcome sets, raises `IdentificationDomainError`.
 ## Declare an experimental source
 
 Suppose an experiment supplies the complete distribution
-`P(M, Y | do(X=x))` for every value of `x`. The
-`experiment_interventions` argument declares the available intervention
-targets. Generalized ID assumes finite observed variable domains and a
-strictly positive observational joint.
+`P(M, Y | do(X=x))` for every value of `x`. Declare `X` as the experimental
+target in `experiment_interventions`. Generalized ID assumes a model with
+finite observed domains and a strictly positive observational joint. Here the
+declared source is the experiment on `X` alone.
 [Identification and data requirements](reference/PUBLISHED_IDENTIFICATION.md)
 
 ```python

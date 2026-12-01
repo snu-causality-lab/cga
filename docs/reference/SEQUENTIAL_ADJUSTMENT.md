@@ -1,12 +1,13 @@
 # Sequential adjustment in a known causal graph
 
-These Python operations implement the corrected Jung–Park–Lee sequential criterion
-and a forward constructor. The [paper record](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/jung-park-lee-2024-sequential-adjustment.md)
-distinguishes the published statement, the authors’ correction and the formalized scope.
+Use these operations to check or find a sequence of covariate blocks for
+ordered treatments in a known DAG or ADMG. The
+[Jung–Park–Lee paper record](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/jung-park-lee-2024-sequential-adjustment.md)
+documents the corrected criterion and its formalized scope.
 
 ## Public operations
 
-```python
+```text
 sequential_adjustment_is_valid(
     graph: AcyclicDirectedBidirectedGraph | DAG,
     *, treatment_order: Sequence[str], outcomes: str | Iterable[str],
@@ -21,9 +22,8 @@ find_minimal_sequential_adjustment(
 
 The graph is a causal DAG or causal latent-projection ADMG, including bows. Every
 graph vertex is observed; hidden common causes are represented by bidirected edges.
-An arbitrary observational independence graph or MAG/PAG interpretation does not
-satisfy this causal contract. Callers are responsible for that interpretation;
-topology validation checks acyclicity, not whether a graph is causally correct.
+The caller supplies the causal interpretation. Topology validation checks
+acyclicity.
 
 `treatment_order` is an explicit nonempty sequence of distinct scalar treatment
 vertices in topological order. It need not include every graph vertex. A bare
@@ -65,16 +65,14 @@ This order breaks ties; it does not replace the explicit treatment order.
 | `SequentialAdjustmentSequence` | `graph`, `treatment_order`, `outcome_blocks` (including `Y_0`), `covariate_blocks`; a valid sequence minimal under componentwise deletion |
 | `SequentialAdjustmentNotFound` | `graph`, `treatment_order`, `outcome_blocks`, zero-based `failed_stage`, `reason="no_valid_sequence"`; no admissible sequence for this order |
 
-Every block is a tuple in topology declaration order. Input graphs and collections
-remain unchanged. Results support copying by identity and reject pickle and direct
-construction. Minimality is stagewise inclusion minimality and hence componentwise
-inclusion minimality. It is neither minimum total cardinality nor minimum variance.
-Failure is confined to this formula class and order; a front-door formula, for
-example, can identify an effect when no adjustment sequence exists.
+Every block is a tuple in topology declaration order. Results support copying
+by identity and reject pickle and direct construction. Stagewise inclusion
+minimality gives componentwise inclusion minimality. Failure is confined to
+this formula class and order. For other identifying formulas, see
+[ID and IDC](PUBLISHED_IDENTIFICATION.md#known-dags-and-acyclic-directed-mixed-graphs).
 
-The implementation uses repeated m-separation tests. It is a deterministic reference
-constructor, **not** an implementation or benchmark of the cited linear-time
-constrained-separator algorithm. There is no C backend or estimator for these calls.
+The reference constructor uses repeated m-separation tests. Its complexity
+differs from the cited linear-time constrained-separator algorithm.
 
 ## Errors and validation order
 

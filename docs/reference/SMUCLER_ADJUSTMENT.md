@@ -5,20 +5,17 @@
 `smucler_adjustment_set` implements Definition 6, Theorem 2 and Algorithms 1–3
 of *Efficient adjustment sets in causal graphical models with hidden variables*,
 [arXiv:2004.10521v3](https://arxiv.org/pdf/2004.10521v3), dated 26 May 2020.
-The manuscript has a related [Biometrika publication](https://doi.org/10.1093/biomet/asab018);
-the implementation's checked source
-is this specific preprint version, with SHA-256
-`06a0559f953be52ee00a30a2ad23c0e1966d2a3ba0fd20db00ff64adc98796d1`.
+The [Biometrika publication](https://doi.org/10.1093/biomet/asab018) is the
+journal version. The [fixture](../../tests/fixtures/papers/smucler_2020_figures.json)
+pins the checked preprint by SHA-256.
 
 ## Contract and example
 
-The input is a validated `DAG` containing both observed and hidden vertices.
-`observed` specifies the measurable subset N; omission means all vertices.
-Treatment A and outcome Y are single vertices, with Y a strict descendant of A.
-The optional `policy_covariates` L are observed non-descendants of A and must
-be included in the selected set. These are the inclusion assumptions on pages
-4–5 of the source. Raw directed/bidirected topology, MAGs and PAGs are not inputs
-to this algorithm. A hidden-variable DAG is not inferred from an endpoint graph.
+Pass a validated `DAG` with any hidden vertices represented explicitly.
+`observed` specifies the measurable subset N and defaults to all vertices.
+Treatment A and outcome Y are single observed vertices, with Y a strict
+descendant of A. The optional `policy_covariates` L are observed nondescendants
+of A and must appear in the selected set.
 
 ```python
 from causal_graph_algorithms import (
@@ -28,7 +25,7 @@ from causal_graph_algorithms import (
     smucler_adjustment_set,
 )
 
-# Figure 5 / Example 2 at K=3, checked against the drawn edges.
+# Figure 2, the K=3 case of Example 2.
 graph = DAG.from_graph(DirectedBidirectedGraph(
     nodes=("A", "T", "W1", "W2", "W3", "W4", "Y"),
     directed=[("T", "A"), ("A", "Y"), ("W4", "Y")]
@@ -112,13 +109,10 @@ paper's O(n^(7/2)) bound, which assumes a faster maximum-flow subroutine.
 
 ## Source discrepancies and interpretation
 
-These observations apply to the checked arXiv v3, not automatically to later
-published versions.
+The discrepancies below refer to arXiv v3.
 
 - The [arXiv version record](https://arxiv.org/abs/2004.10521) explicitly reports
-  an author correction to Example 2. The fixtures use the corrected v3; they
-  do not reconstruct the superseded example or claim that correction as a new
-  finding.
+  an author correction to Example 2. The fixtures use the corrected v3.
 - The displayed definition of O_min on page 11 passes G to
   `cc(nb_H1(Y), A, G)`. The following prose, Algorithm 3, and its proof on
   page 23 specify traversal in H1. The implementation follows those mutually
@@ -136,10 +130,8 @@ published versions.
 
 ## Verification
 
-The initial focused run was RED (`ModuleNotFoundError`) before the module was
-created. A subsequent RED run established missing figure fixtures and rejected
-singleton string selectors before adding the fixtures and aligning selectors
-with the package contract. The regression suite independently checks:
+The [regression suite](../../tests/python/test_smucler_adjustment.py) checks
+singleton string selectors, immutable results, and the following finite cases.
 
 - all 64 DAGs consistent with one four-vertex order, every reachable ordered
   A,Y pair, every observed subset containing A,Y, and every observed

@@ -15,9 +15,10 @@ input, record the input, the corrected result, and the paper or erratum.
 
 ## Verify the wheel
 
-Run the project's [test suite](../README.md#verification) from the source
-commit you intend to tag. Build a wheel from that checkout and install it
-by filename in a clean virtual environment.
+From a clean checkout of the commit you intend to tag, run the
+[test suite](../README.md#verification). Then, from the checkout root,
+build the Python wheel and install it by local file path in a fresh virtual
+environment. The file-path install records which archive was installed.
 
 ```sh
 (
@@ -35,7 +36,7 @@ by filename in a clean virtual environment.
 )
 ```
 
-The check matches the installed distribution to the wheel and verifies
-the version and package files against the checkout. It runs the
-[Quickstart](QUICKSTART.md) and prints the wheel SHA-256. Upload that
-wheel to the release for its source tag.
+The check matches the recorded archive SHA-256 to the supplied wheel and
+compares the installed version and package source files with the checkout.
+It runs the [Quickstart](QUICKSTART.md) and prints the verified wheel's SHA-256.
+Upload that wheel to the release for its source tag.

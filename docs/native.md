@@ -1,11 +1,25 @@
 # C library
 
-Build the C11 static library with `make library`. Link `build/libcga.a` and
-add `c/include` to your header search path. The headers declare ABI version 1.
-`cga_backend_query_operation` reports the supported operations and maximum
-vertex count for each backend. The two backends accept indices from 0 to 15
-within the graph's declared size. Selectors use `uint16_t` bit masks. See
-[backend.h](../c/include/cga/backend.h) and [status.h](../c/include/cga/status.h).
+From the source checkout root, build with Make and a C11 compiler. Add
+`c/include` to your header search path and link the static library
+`build/libcga.a`. This example enumerates the loyal equivalent graphs of a
+three-vertex partial ancestral graph (PAG) without selection variables.
+
+```sh
+make library
+cc -std=c11 -Ic/include c/examples/leg_enumeration.c build/libcga.a -o build/leg_enumeration
+./build/leg_enumeration
+```
+
+[Example source](../c/examples/leg_enumeration.c)
+
+## Operations and limits
+
+The headers declare ABI version 1. Each backend supports at most 16 vertices
+with zero-based indices. Selectors use `uint16_t` bit masks.
+`cga_backend_query_operation` reports whether a backend supports an operation
+and its maximum vertex count.
+[Backend API](../c/include/cga/backend.h) · [Status codes](../c/include/cga/status.h)
 
 | Operation | Graph and result |
 | --- | --- |
@@ -39,18 +53,11 @@ status. [leg.h](../c/include/cga/leg.h),
 [Zhang and Spirtes, 2005](https://arxiv.org/abs/1207.1419),
 [Avis and Fukuda, 1996](https://doi.org/10.1016/0166-218X%2895%2900026-N)
 
+## Handle ownership and failures
+
 Call the corresponding destroy function for each created handle and each graph
 returned by a graph-producing call. An adjustment query or LEG iterator owns
 its snapshot, so the original graph can be destroyed after creation. A non-OK
 status preserves output arguments, and a failed iterator call preserves
 traversal state. Normal iterator exhaustion reports `CGA_STATUS_OK` with a
 null graph and a false `out_has_graph`.
-
-```sh
-make library
-cc -std=c11 -Ic/include c/examples/leg_enumeration.c build/libcga.a -o build/leg_enumeration
-./build/leg_enumeration
-```
-
-The example uses a three-vertex no-selection PAG.
-[Source](../c/examples/leg_enumeration.c)

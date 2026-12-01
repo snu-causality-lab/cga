@@ -35,6 +35,10 @@ inducing path, or `maximal_ancestral_extension(graph)` to preserve the graph's
 m-separation model while adding the required edges. The [maximality tests](../../tests/python/test_maximality_contract.py)
 reproduce Richardson–Spirtes Figures 9 and 13.
 
+From a validated MAG, construct a `ClosedPAG` for its full equivalence
+class or a `CausalPAG` for its no-selection class. The latter requires a
+MAG with no undirected edges. [PAG construction and class listing](MAG_ENUMERATION.md)
+
 ## Topology conversion, serialization and rendering
 
 | Operation | Input and output |
@@ -42,6 +46,7 @@ reproduce Richardson–Spirtes Figures 9 and 13.
 | `directed_bidirected_to_endpoint_marked(graph)` | Converts raw directed–bidirected topology with at most one edge per pair to endpoint-marked topology. A bow raises `LossyConversionError`. |
 | `endpoint_marked_to_directed_bidirected(graph)` | Converts raw topology containing directed and bidirected edges. Circle marks and undirected edges raise `LossyConversionError`. |
 | `graph_to_canonical_json(graph)` and `graph_from_json(data)` | Round-trip raw topology with schema `cga.graph/1` in declared vertex order. Invalid data raises `SchemaError`. |
+| `graph_from_text(text, family=...)` and `graph_to_text(graph)` | Parse human-readable graph text into the specified raw topology and render it in canonical text form. |
 | `graph_to_svg(graph)` | Deterministic SVG rendering for small supported graph views and raw topologies. |
 
 ## PDAGs, Meek rules, and background knowledge
@@ -88,10 +93,9 @@ an `MPDAG` or `NoConsistentExtension`. Failure distinguishes `input_unextendable
 and `background_inconsistent`. Malformed graph views and labels raise
 `PDAGDomainError`. Failures retain the supplied `knowledge` object, and labels are
 validated even when the input's extension set is empty. This is a reference
-implementation with repeated scans, not a claim of optimal runtime. DAG equivalence
-compares exact labels and ignores their declaration order. No DAG-class listing
-or discovery-from-data algorithm is added.
-Use `.topology` with existing text, JSON, and SVG adapters.
+implementation with repeated scans. DAG equivalence compares exact labels
+regardless of declaration order. Use `.topology` with the text, JSON, and
+SVG adapters. [IDA parent-set enumeration from a CPDAG](IDA.md)
 
 ## GES operator validity
 

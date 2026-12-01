@@ -1,13 +1,10 @@
 # Counterfactual calculus side conditions
 
-This module implements, for hard interventions, the graphical objects of
-Correa and Bareinboim's counterfactual calculus: the exclusion operator,
-counterfactual ancestors, the **ancestral multi-world network** (AMWN) and the
-side conditions of the calculus's three rules. A positive independence answer is
-**sound** for the model class below. The criterion is **not complete on fixed
-binary domains**, and whether it is complete when domains may be enlarged (finite
-domains of any size) is open. No completeness claim is made for it or for the
-calculus.
+For hard interventions, these functions construct the exclusion operator,
+counterfactual ancestors, and the **ancestral multi-world network** (AMWN)
+of Correa and Bareinboim's calculus. The three rule checks decide whether a
+particular step is licensed under the assumptions below. For event formulas,
+see [counterfactual identification](PUBLISHED_IDENTIFICATION.md#counterfactuals).
 
 ## Sources
 
@@ -31,7 +28,7 @@ exclusion_rule_applies(graph, term, removed)           # Rule 3, p.7
 | `counterfactual_ancestors_reflexive` | Definition 2.4's `An(W*)` as reduced terms, without duplicates. It is reflexive: it contains `‖t‖` for each input `t`, as `An(Y_x)` "includes Y itself". Terms are ordered by declared vertex, then by their clamps as (declared position, state) pairs. |
 | `AncestralMultiWorldNetwork` | A `DAG` over canonical JSON labels: `["Y",{"X":"0"}]` for a term, and `{"U":["Y"]}` or `{"U":["X","Y"]}` for added roots. `terms`, `exogenous` and `node(term)` give the meaning of each label. Term nodes follow the order of `counterfactual_ancestors_reflexive`; then come the `U_V` roots in declared vertex order and the `U_VW` roots ordered by the declared positions of their endpoints. |
 | `counterfactual_d_separated` is `True` | The left terms are independent of the right terms given `given` in every model of the class below. Rule 2 then removes or adds the right-hand evidence wherever the conditional is defined. |
-| `counterfactual_d_separated` is `False` | No claim: it means neither dependence nor non-identifiability. |
+| `counterfactual_d_separated` is `False` | The criterion leaves independence unresolved. |
 | `consistency_rule_applies` is `True` | One application of Rule 1 turns one event into the other: a nonempty set of atoms in world `t,x` moves to world `t`, every `X_t = x` atom is present, and a moved atom may merge with an existing one. The events are then the same set of units in every recursive SCM. |
 | `exclusion_rule_applies` is `True` | `X ∩ An(Y) = ∅` with the edges into the remaining clamps cut. Then `Y_{xz}` equals `Y_z` on every unit, and Rule 3 applies inside any event. |
 
@@ -111,17 +108,13 @@ criterion used by this implementation for the independent-root model class.
   example says nothing about larger domains. Whether completeness holds when
   domains may be enlarged is open, and no gap is exhibited here for a fixed
   domain with three or more states.
-- Only hard interventions are covered: no nested, natural or soft
-  interventions, and no unnesting.
-- This is not an identification procedure. It does not search derivations,
-  apply probability-axiom steps or decide R-115 Theorem 3.2.
-- The independence of the roots is assumed, not checked. Correlated exogenous
-  noise outside the clique-root class is not covered.
-- Runtime is polynomial, and no budget is needed. By Definition 2.4 each input
-  term contributes at most one ancestor per vertex, so `n` vertices and `s`
-  distinct input terms give at most `n·s` term nodes, plus at most one root per
-  vertex and per bidirected edge. Each term node costs one graph search per
-  parent arrow.
+- The API checks individual rule applications. Derivation search,
+  probability-axiom steps, and identification under R-115 Theorem 3.2
+  are outside its scope.
+- Runtime is polynomial. By Definition 2.4 each input term contributes at most
+  one ancestor per vertex, so `n` vertices and `s` distinct input terms give
+  at most `n·s` term nodes, plus at most one root per vertex and per bidirected
+  edge. Each term node costs one graph search per parent arrow.
 
 ## Evidence
 

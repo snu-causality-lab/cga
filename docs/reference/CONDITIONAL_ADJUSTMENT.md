@@ -5,9 +5,8 @@ implement LaPlante–Perković, [AISTATS 2024](https://proceedings.mlr.press/v23
 Definitions 1, 2 and 7, Theorems 3/9 and the constructions in Theorems 5(a)/10.
 
 ```python
-from causal_graph_algorithms import DAG
-from causal_graph_algorithms.conditional_adjustment import (
-    ConditionalAdjustmentSet, find_conditional_adjustment_set,
+from causal_graph_algorithms import (
+    DAG, ConditionalAdjustmentSet, find_conditional_adjustment_set,
 )
 
 graph = DAG.from_text("C -> X; C -> Y; X -> Y")
@@ -50,13 +49,12 @@ The checker tests whether a supplied S identifies
 P(Y | do(X), Z) = sum_S P(Y | X, Z, S) P(S | Z).
 ```
 
-An empty S gives `P(Y | X,Z)`. The result is complete only for this adjustment
-functional under the nondescendant-conditioning premise. It is not a general
-conditional-ID or CIDP algorithm. `False` rejects the supplied S and does not
-reject every other adjustment set or every identifying formula. Query labels and
-the graph interpretation are fully validated before mathematical testing; labels
-outside the graph and malformed role overlaps raise `ConditionalAdjustmentDomainError`.
-An S overlapping another query role is well formed but invalid and returns False.
+An empty S gives `P(Y | X,Z)`. Completeness is for this functional under the
+stated conditioning premise. The checker returns `False` for an invalid S,
+including one that overlaps X, Y, or Z. Unknown labels and overlap among X, Y,
+and Z raise `ConditionalAdjustmentDomainError`. For general conditional
+identification in a known DAG or ADMG, see
+[IDC](PUBLISHED_IDENTIFICATION.md#known-dags-and-acyclic-directed-mixed-graphs).
 
 The constructor returns the explicit source set. For an MPDAG it is
 `[PossAn(X∪Y) ∪ An(Z)] \ [Forb(X,Y)∪X∪Y∪Z]`; for a PAG it replaces `An(Z)`
@@ -67,10 +65,8 @@ probability IR. `ConditionalAdjustmentNotFound.reason` is `not_amenable` or
 cost, efficiency or finite-sample claim is made. All represented labels are
 eligible for construction; there is no implicit unmeasurable-variable mask.
 
-The causal interpretation, model compatibility and positive-density/query-support
-premises belong to the caller. The symbolic API has no distribution and cannot
-check positivity or define off-support conditional kernels. No numerical estimator,
-formula evaluator, C kernel, background-knowledge inference or learned graph is added.
+The caller supplies the causal interpretation and the compatibility and support
+assumptions needed to evaluate the symbolic formula, including positivity.
 
 Literal path traversal preserves the source definitions and can take exponential
 time/space. `max_path_states=100_000` bounds cumulative enqueued path prefixes in
@@ -79,7 +75,10 @@ one call. The positive integer limit is explicit; exhaustion raises
 not a wall-time or whole-process memory bound. Returned values are frozen,
 factory-created, copy by identity and reject pickle.
 
-Verification is split between pinned Examples 1–4, source Figure 3/Example 6's
-exact endpoint-roundtrip and `{V2,V4}` construction, synthetic PAG visibility
-controls, independent three-node DAG-class adjustment tests and exact finite-law
-controls.
+The [paper examples](../../tests/python/test_conditional_mpdag_paper_examples.py)
+cover Examples 1–4 with exact finite-law checks, and the endpoint round trip
+and `{V2,V4}` construction in Figure 3/Example 6. The
+[contract tests](../../tests/python/test_conditional_adjustment_extensions.py)
+cover PAG visibility. An
+[independent replay](../../tests/python/test_mpdag_independent_replay.py)
+checks adjustment by testing the DAGs in three-node equivalence classes.

@@ -8,7 +8,11 @@ The IDA graph routines take a validated `CPDAG` for a causally sufficient DAG cl
 | `joint_ida_parent_sets(graph, treatments)` | Distinct tuples realizable by a shared representative DAG. Each tuple uses the supplied treatment order. |
 | `joint_ida_parent_counts(graph, treatments)` | A dictionary of the same tuples with their semi-local multiplicities. The full class multiplies every count by the same number of orientations of the untouched components. |
 
-The joint routines enumerate collider-free DAG orientations only in chain components containing a treatment. Enumeration and output can be exponential. The treatments must be distinct known vertices. A single string represents one treatment.
+The joint routines enumerate collider-free DAG orientations in the chain
+components containing at least one treatment. Enumeration and output can
+be exponential. Supply at least one treatment, with distinct known
+labels. A single string represents one treatment. An invalid graph or
+treatment input raises `PDAGDomainError`.
 
 ```python
 from causal_graph_algorithms import (

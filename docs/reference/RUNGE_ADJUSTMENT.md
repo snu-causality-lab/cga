@@ -7,15 +7,9 @@ graphical optimality test in Theorem 3 of Jakob Runge, *Necessary and sufficient
 graphical conditions for optimal adjustment sets in causal graphical models with
 hidden variables*, NeurIPS 2021
 ([proceedings](https://proceedings.neurips.cc/paper/2021/file/8485ae387a981d783f8764e508151cd9-Paper.pdf)).
-The detailed definitions and pseudocode were checked against the revised
-[arXiv version 4](https://arxiv.org/abs/2102.10324v4), submitted June 23, 2023:
-Definitions 3–4, pp. 5–6; Theorem 3, pp. 7–8; Algorithm C.1, p. 23.
-The [arXiv version history](https://arxiv.org/abs/2102.10324) was rechecked on
-2026-09-13 and lists v4 as latest, submitted 23 June 2023. Its revision comment
-reports corrected supplementary proofs. That comment does not identify the
-corrected claims; the observations below remain tied to the explicit v4 passages.
-The code is an independent implementation from those mathematical definitions;
-no Tigramite source code is imported.
+The reference edition is [arXiv v4](https://arxiv.org/abs/2102.10324v4).
+It gives Definitions 3–4 on pp. 5–6, Theorem 3 on pp. 7–8, and Algorithm C.1
+on p. 23. CGA implements these definitions independently of Tigramite.
 
 ## API and the meaning of optimality
 
@@ -41,13 +35,10 @@ Both functions accept a validated `AcyclicDirectedBidirectedGraph` or `DAG`, a
 single treatment and outcome, and `conditioned_on` for the fixed set S. Bows are
 allowed. Raw topology, MAG/PAG views, multivariate treatments/outcomes, and
 graphs without a directed treatment-to-outcome path are outside this API.
-S must exclude the treatment and all directed descendants of the treatment.
-This restriction is stronger than the paper's S-disjoint-from-forbidden
-condition: the latter allows conditioning after treatment, for which the
-paper's conditional causal estimand need not equal its proposed OLS coefficient.
-Both public functions reject such inputs with `RungeAdjustmentDomainError`;
-neither silently changes the causal question. The example and justification
-are recorded below.
+S must exclude the treatment and all its directed descendants. Both functions
+raise `RungeAdjustmentDomainError` for invalid inputs. The
+[post-treatment example](#source-interpretation-and-reproducibility) explains
+why the public conditioning domain requires this premise.
 Ancestors and descendants in the paper are reflexive; mediators exclude X and Y.
 
 The immutable result uses the graph's declaration order for every tuple. Results
@@ -142,7 +133,7 @@ walk yields a simple indexed path by cycle erasure: removing requirements
 preserves existence of a valid extension. At one endpoint, a reached feasible
 closure contained in another dominates the larger closure. The implementation
 keeps these incomparable minimal closures; it never substitutes a union or
-intersection for two different reached states. No Tigramite code is copied.
+intersection for two different reached states.
 
 Before searching each N-node n, polynomial preprocessing fixes B=A({n}) and
 uses incremental labels L_v=(an_H(v) minus forbidden) minus B. It excludes
@@ -213,11 +204,9 @@ even both limits zero can return true when preprocessing excludes all sources.
 Neither limit bounds preprocessing, memory, wall time, O-set construction,
 Condition II or uniqueness. Use `runge_o_set` if only the valid candidate is needed.
 
-State identity is local to one source: the same `(endpoint, closure)` reached
-under another source counts again. A cached feasibility answer still counts when
-its state is dequeued. A feasible terminal witness establishes **Condition I
-false**; the overall result still evaluates Condition II and uniqueness. The
-fixed-S nondescendant restriction and public result fields are unchanged.
+The same `(endpoint, closure)` reached under another source counts again.
+A feasible terminal witness makes Condition I false. The function still
+evaluates Condition II and uniqueness.
 
 The [required-set tests](../../tests/python/test_runge_required_sets.py) enumerate
 all eligible supersets with an independent latent-DAG oracle on exhaustive
@@ -263,12 +252,10 @@ This is a counterexample to the stated conditional-estimand/OLS correspondence
 under the written assumptions, not to the combinatorial O-set construction or
 the information-ordering criterion of Theorem 3.
 
-The chosen repair is to require S outside all directed descendants of X in both
-public APIs. They return the same causal-adjustment result type; exposing the
-broader domain through construction alone would give that type two statistical
-meanings. The internal Algorithm C.1 implementation and augmented-set tests in
-Theorem 3 retain their literal graphical meaning. This restriction does not
-exclude any of the paper's nine illustrated graph queries.
+Both public APIs require S outside all directed descendants of X. This keeps
+the causal query consistent across their shared result type and covers all
+nine illustrated graph queries. The internal augmented-set tests implement
+the graphical criterion on its own domain.
 
 A separate minor error in the discussion of Figure S1 was independently
 identified: supplement B.2, p. 13 first paragraph, asserts that terms (i) and
@@ -280,13 +267,9 @@ conclusion remain correct. The regression
 `test_s1_comparison_term_i_is_zero_and_term_ii_is_positive` records the graph,
 sets and independent path checks; no algorithm change is implied.
 
-Fixed conditioning is made explicit in the API because O from Definition 4
-and O ∪ S are different objects: O need not contain all of S. The generalized
-adjustment check always uses their union.
-
 All nine graph panels in the paper and theoretical supplement are executable
 fixtures in [`runge_2023_figures.json`](../../tests/fixtures/papers/runge_2023_figures.json),
-consumed by `tests/python/test_runge_adjustment.py`. The edges were transcribed
+consumed by the [paper regressions](../../tests/python/test_runge_adjustment.py). The edges were transcribed
 from rendered images of the source PDF, not inferred from its reported O-sets.
 Provenance: arXiv:2102.10324v4, Figure 1A p. 3, Figure 2A–G p. 6 (discussion
 pp. 4, 7–8), Figure S1 p. 12. The inspected 41-page PDF has SHA-256
@@ -332,13 +315,11 @@ matrices. It covers Figure 2B and is cross-checked against original-path
 enumeration on 65 random small ADMGs, including every eligible conditioning
 subset. No production traversal is used in either oracle.
 
-The existing randomized structural checks cover 110 five-vertex and 80
-six-vertex ADMGs, including mediators, bows and fixed conditions. These tests
-now explicitly reject caller-supplied S that contains treatment
-descendants. Every original random draw is retained: these cases assert the
-domain error in both public functions, including cases where unconditional
-adjustment of Z ∪ S would have been possible. Supported cases continue to be
-compared with the independent oracles; no failing graph is silently discarded.
+Randomized checks cover 110 five-vertex and 80 six-vertex ADMGs, including
+mediators, bows and fixed conditions. The tests compare supported queries with
+the independent oracles and check that both public functions reject S
+containing treatment descendants, even when Z ∪ S is valid for unconditional
+adjustment.
 
 Independent linear SEM covariance calculations check all valid sets for each of the nine
 paper graphs. The seven graphically optimal paper graphs each use five
@@ -365,30 +346,15 @@ PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider \
 
 ## A defective sufficiency step and two qualified observations
 
-The first witness contradicts a step of the **sufficiency** ("if") half of the
-Theorem 3 proof with its hypotheses in force. A second witness refutes only a
-hypothesis-free reading; a third refutes an attempted stronger repair, not a claim
-of the paper. The proof is supplement Appendix B.10, pp. 18–21, of arXiv v4; both passages
-discussed below sit on p. 19. The pagination is that of the 41-page v4 PDF whose SHA-256
-this file records above. Line numbers refer to the v4 LaTeX source
-`Runge_Optimal_adjustment_sets_v5_neurips.tex`, whose lines 1156–1267 are that subsection
-(line 1268 begins B.11).
+These witnesses address the sufficiency proof in Appendix B.10 of arXiv v4,
+pp. 18–21. Both passages are on p. 19. Line numbers refer to the v4 LaTeX
+source `Runge_Optimal_adjustment_sets_v5_neurips.tex`, lines 1156–1267.
 
-**The two are not of equal force and must not be cited as though they were.** The first
-is a counterexample to a step with that step's own hypotheses in force. The second
-refutes only a hypothesis-free reading of a step, because Condition (II) is false on its
-witness graph; whether that step is complete on its own terms was not determined here.
-
-Neither witness establishes a counterexample to the **statement** of Theorem 3, and
-**no implementation change follows**: on all three witness graphs below the
-implementation agrees with a separate evaluation of the graphical criterion. The observations concern how the theorem is proved and
-not about what the criterion computes. Each case was adjudicated against two independent
-implementations — this library for the O-set, Conditions (I) and (II) and the verdict,
-and a separate implementation written from the published definitions and kept in the
-external consumer repository where this work was performed, which computes the Def. 3 and
-Def. 4 objects (valid ancestors, the parents/colliders/collider-parents decomposition and
-the O-set), the E-set, Conditions (I) and (II), m-separation and adjustment validity. The
-two agree on every recorded field.
+The first witness contradicts a proof step under its hypotheses. The second
+refutes a reading that drops Condition II. The third refutes a proposed
+stronger repair. Theorem 3's conclusion is consistent with all three
+witnesses. CGA's O-set components and graphical criterion agree with a
+separate implementation of the definitions on all recorded cases.
 
 Notation for this section: for a valid adjustment set Z, write A = O \ Z, R = Z \ O and
 B = O ∩ Z, so that the chain rule splits J_O − J_Z into an outcome bracket
@@ -482,9 +448,9 @@ is m-separated from C given {A}.
   hypothesis-free observation, and the third witness to an attempted repair.
 - **Necessity half:** two items **reported by an earlier external review of this paper and
   not adjudicated in this repository** — a logical flaw in the NeurIPS 2021 proof, said to
-  have been corrected in v4, and the rigour of the v4 attenuation argument. The
-  arXiv comment establishes only that the Supplementary Material was
-  updated with corrected proofs, not what was wrong. Out of scope here.
+  have been corrected in v4, and the rigour of the v4 attenuation argument.
+  The [arXiv version record](https://arxiv.org/abs/2102.10324) reports
+  corrected supplementary proofs without identifying the claims.
 - **Neither half:** the post-treatment fixed-S estimand/OLS mismatch recorded above, which
   concerns the paper's statistical interpretation of Eq. (3) under its Assumptions 1, not
   the graphical proof. It is the reason for the narrower public conditioning domain; these
@@ -502,5 +468,5 @@ stored in
 and consumed by
 [`tests/python/test_runge_sufficiency_defects.py`](../../tests/python/test_runge_sufficiency_defects.py).
 The regressions assert the O-set components and criterion verdicts, both witness-set
-validities, the exact third E-set, and each recorded separation. The regressions also distinguish the three claim statuses. Passing these finite checks is not a proof of the criterion for all graphs.
-No production change is justified by these observations, and none was made.
+validities, the exact third E-set, and each recorded separation. The
+regressions distinguish the three claim statuses on these finite witnesses.

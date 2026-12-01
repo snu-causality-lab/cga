@@ -1,10 +1,12 @@
 # Trek separation in DAGs
 
-`trek_separated` checks whether given left and right vertex sets block
-every trek between two endpoint sets in a `DAG`. A trek has two directed
-paths from the same top to the two endpoints. The blockers act on the
-paths on their respective sides, including each path's top and endpoint.
-Paths may have zero edges, and all four sets may overlap.
+`trek_separated(graph, left, right, left_blocked=(), right_blocked=())`
+checks whether the two blocker sets block every trek between the left
+and right endpoints in a `DAG`. A trek has two directed paths from a
+common top. Each blocker set applies to its own path, including the top
+and endpoint. Each selector accepts a label or iterable of labels.
+Paths may have zero edges and the four sets may overlap. An empty
+endpoint set gives `True`.
 [Sullivant, Talaska, and Draisma (2010), Definition 2.7](https://pure.tue.nl/ws/portalfiles/portal/3002904/Metis230934.pdf#page=6)
 
 The function removes each side's blockers and finds the reflexive ancestors

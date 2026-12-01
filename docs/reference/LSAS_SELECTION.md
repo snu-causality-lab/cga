@@ -6,10 +6,10 @@ Selection in Nonparametric Causal Effect Estimation with Latent Variables*
 (NeurIPS 2025), with two explicit corrections. R2(i) does not require a witness
 variable, and R1 searches the empty adjustment set. The [NeurIPS paper](https://proceedings.neurips.cc/paper_files/paper/2025/file/b43a0e8a35b1c044b18cd843b9771915-Paper-Conference.pdf) and the [reproduction fixture](../../tests/fixtures/papers/li_2025_lsas.json) give the source and the corrected cases.
 
-This operation uses exact conditional independence, without statistical testing,
-sample data, effect estimation, or fitting a graph. Deriving blankets by full
-conditioning is an oracle reference construction; it does not reproduce the
-paper's finite-sample Markov-blanket discovery or its CI-query efficiency.
+Use this operation with an exact observational conditional independence (CI)
+oracle. It derives Markov blankets by full conditioning. The paper's
+finite-sample blanket discovery and CI-query bounds concern a separate
+procedure.
 
 ## Assumptions and inputs
 
@@ -19,27 +19,23 @@ breaking and is copied before oracle calls. All other observed variables are
 available pretreatment covariates.
 
 The callable `independent(left, right, given)` accepts two distinct labels and a
-`frozenset[str]` disjoint from those labels, and returns the built-in `bool`:
-`True` means conditional independence. The implementation memoizes symmetric
+`frozenset[str]` disjoint from those labels. Return the built-in `bool`, with
+`True` for conditional independence. The implementation memoizes symmetric
 queries. Exceptions raised by the callable propagate. A non-boolean answer
 raises `LSASOracleError`; malformed inputs raise `LSASDomainError` before any
 oracle calls. An arbitrary callable's global consistency is not tested.
 
 The causal interpretation requires an exact CI oracle for an observational
 distribution Markov and faithful to the paper's acyclic latent-variable model,
-without selection bias. Y must not be an ancestor of X; every remaining observed
-variable must be a nondescendant of both X and Y. These causal assumptions cannot
-be verified from the input callable. The function does not extend them to cyclic
-SCMs, statistical test errors, or arbitrary dependency tables.
+without selection bias. Y must not be an ancestor of X. Every remaining observed
+variable must be a nondescendant of both X and Y. The caller is responsible for
+these causal assumptions.
 
 For v in {X,Y}, the blanket is derived as
 
 ```text
 MB(v) = {u in observed \ {v}: not independent(v, u, observed \ {v,u})}.
 ```
-
-This is the total-conditioning characterization under the stated assumptions,
-not a request for an estimated or user-certified blanket.
 
 ## Rules and result meanings
 
@@ -66,12 +62,8 @@ of MB(Y) minus {X,S}, again by increasing size including zero:
 - R2(ii): S and X are dependent given Z and S and Y are independent given Z.
   Return `LSASZeroEffect` with this conditioning set and witness S.
 
-The first matching rule returns. No match after full search returns
-`LSASUnresolved(reason="no_rule_applies")`. This is **not** a conclusion that
-the effect is unidentified or that no valid adjustment set exists. The
-implementation makes no general completeness claim for the corrected rules.
-
-All results are immutable and factory-created. They retain `observed`,
+The first matching rule returns. If none matches, identification and adjustment
+validity remain open. All result records are immutable and retain `observed`,
 `treatment`, and `outcome`.
 
 | Result | Additional fields | Meaning under the assumptions |
@@ -85,11 +77,8 @@ can yield zero through cancellation. The function returns one rule witness, not
 all adjustment sets, and makes no minimum-cardinality or variance-optimality
 promise. There is no search cap; subset search is exponential in blanket size.
 
-The guarantee is graphical adjustment validity. Evaluating or estimating the
-adjustment functional at particular treatment values additionally requires
-suitable support/positivity; this selector receives no distribution or sample
-with which to check it. This is a downstream requirement, not an extra condition
-for the graph-level selection result.
+Evaluating or estimating the adjustment functional at particular treatment
+values additionally requires suitable support and positivity.
 
 ## Small example
 
@@ -107,8 +96,7 @@ assert result.status == "adjustment"
 assert result.adjustment == ()
 ```
 
-The graph supplies an exact oracle in this example. The operation itself is
-given no edges or graph proof view and cannot verify the causal premises.
+The example uses graph separation to supply the exact oracle.
 
 ## Evidence
 

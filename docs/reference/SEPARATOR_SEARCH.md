@@ -91,8 +91,9 @@ arithmetic have their own overhead.
 BFS vertex expansions; in enumeration it counts popped include/exclude states.
 It does not bound graph preprocessing, memory, rational bit lengths or time.
 Exhaustion raises `SearchBudgetExceeded` and never yields a scientific negative.
-An iterator can raise after earlier outputs: completeness requires normal
-exhaustion. Copy input streams if they must be replayed.
+An iterator can raise after yielding results. Normal exhaustion establishes
+that the iterator returned every answer. Materialize one-shot input
+iterables before reusing them in another call.
 
 ## Examples and verification
 

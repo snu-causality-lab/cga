@@ -2,18 +2,17 @@
 
 ## Overview
 
-This module implements the DAG specialization of Henckel–Perković–Maathuis's
-O-set and pruning procedure, together with Witte et al.'s forbidden projection.
-It is a graph algorithm, not an estimator. CPDAG/maxPDAG construction, optimal IDA,
-and PAG adjustment are not implemented by these functions.
+Use these operations to find or prune an O-set and construct Witte et al.'s
+forbidden projection from a known DAG. For ordinary adjustment in a CPDAG
+or no-selection PAG, see the
+[algorithm guide](../CHOOSE_AN_ALGORITHM.md#match-the-task).
 
 ## Sources and guarantees
 
 - Henckel, Perković and Maathuis, *Graphical criteria for efficient total effect
-  estimation via adjustment in causal linear models*. The inspected source is
-  [arXiv:1907.02435v2](https://arxiv.org/abs/1907.02435v2), December 2020,
-  which supplies the numbering below for
-  Definition 3.12, Theorem 3.13, Algorithm 1 and Theorem 3.9.
+  estimation via adjustment in causal linear models*,
+  [arXiv:1907.02435v2](https://arxiv.org/abs/1907.02435v2), Definition 3.12,
+  Theorem 3.13, Algorithm 1, and Theorem 3.9.
 - Witte, Henckel, Maathuis and Didelez, *On Efficient Adjustment in Causal Graphs*,
   [JMLR 21(246), 2020](https://jmlr.org/papers/v21/20-175.html), Definitions 4–5
   and Propositions 6–10. Two illustration/text discrepancies are documented in
@@ -62,10 +61,10 @@ value and pickle is unsupported.
 | `prune_dag_adjustment_set(graph, *, interventions, outcomes, adjustment)` | Tuple after Algorithm 1; input must already be valid. Does not necessarily return an inclusion-minimal set or the global O-set |
 | `dag_forbidden_projection(graph, *, interventions, outcomes)` | `AcyclicDirectedBidirectedGraph`, possibly with bidirected edges or bows; not necessarily a DAG |
 
-The Python O-set API assumes **every vertex is available** for measurement. A full DAG
-with hidden vertices is accepted by the validity checker when the caller supplies
-an observed candidate, but use `smucler_adjustment_set(..., observed=...)` when
-optimizing under measurement restrictions.
+The O-set constructor treats every vertex as available for measurement. The
+validity checker can test a supplied observed set in a full DAG with hidden
+vertices. For efficient adjustment with measurement restrictions and one
+treatment and outcome, see [Smucler adjustment](SMUCLER_ADJUSTMENT.md).
 
 `DAGAdjustmentNotApplicable.reason` separates:
 
@@ -101,9 +100,9 @@ adjustment subsets or simple paths. Exhaustive enumerations are test-only.
 
 ## Reproduced examples and independent checks
 
-Exact source hashes, graph edges, printed claims and corrected expectations are in
+Source hashes, graph edges, printed claims and corrected expectations are in
 [`henckel_witte_adjustment.json`](../../tests/fixtures/papers/henckel_witte_adjustment.json).
-The figures were read visually before transcription. Executable checks are in
+Executable checks of the transcribed figures are in
 [`test_adjustment_paper_figures.py`](../../tests/python/test_adjustment_paper_figures.py).
 
 | Source material | Coverage |

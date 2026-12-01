@@ -91,25 +91,25 @@ designs in Figure 1 in Lean. [Lean companion](https://github.com/snu-causality-l
 
 ## Designing a proxy experiment for adjustment
 
-`find_minimum_cost_proxy_adjustment(graph, interventions, outcomes, costs=..., allowed=...)`
-returns one experiment and adjustment set meeting the graphical criterion of
-Elahi et al. (2024), §4. It drops irrelevant query treatments using Rule 3,
-restricts to the ancestors of the remaining query, and solves the resulting
-split-network cut with exact rational capacities. The result also gives the
-remaining query treatments and the total intervention cost. `None` denotes
-infeasibility for this adjustment criterion and these allowed intervention
-vertices. Other identification strategies may still be available.
+`find_minimum_cost_proxy_adjustment(graph, interventions, outcomes, costs=..., allowed=..., max_states=100_000)`
+takes a validated DAG or ADMG and disjoint treatment and outcome sets. The
+outcome set must be nonempty. It drops irrelevant treatments using Rule 3,
+restricts to the ancestors of the remaining query, and solves a protected
+split-network cut with exact rational capacities. A `ProxyAdjustmentDesign`
+gives the intervention and adjustment sets, the remaining treatments, and
+the total intervention cost. `None` denotes infeasibility under this
+criterion and the allowed interventions. The positive integer `max_states`
+bounds residual BFS vertex expansions. An invalid budget raises
+`SeparatorDomainError` and exhaustion raises `SearchBudgetExceeded`.
 
 An omitted vertex cost defaults to one. Supply nonnegative integer or
 `Fraction` costs. `allowed` restricts intervention vertices. The cut
-protects both endpoint sets from adjustment and protects every member of
-the target ancestor set from intervention. The latter restriction preserves
-the target mechanisms used in the adjustment formula. The implementation
-also keeps descendants of query treatments out of the adjustment set,
-using their descendants before the proxy intervention. This sufficient
-restriction still permits intervening on such a covariate when it is
-outside the target ancestor set. Optimality is with respect to this
-protected cut problem.
+protects the outcomes and their ancestors after removing the remaining
+treatments from intervention. This preserves the target mechanisms used in the
+adjustment formula. Adjustment excludes that target ancestor set, its external
+parents, and their descendants before the proxy intervention. A descendant
+outside the target ancestor set can still be eligible for intervention.
+Optimality is with respect to this protected cut problem.
 
 For example, on
 `X → Y` with a bidirected edge and a lower cost at `Y`, the printed

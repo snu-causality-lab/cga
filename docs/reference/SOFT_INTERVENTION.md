@@ -4,15 +4,17 @@ The routines take causal DAGs with any latent variables represented
 explicitly. Pass the common observed labels as `observed`. Each routine
 adds auxiliary F-roots, then uses the ancestral marginalization
 routine to obtain a maximal ancestral graph (MAG) on the observed
-vertices and the F-nodes. The equivalence routines compare these MAGs.
+vertices and the F-nodes. Use the MAG constructors to inspect one
+augmentation and the equivalence predicates to compare two DAGs.
 
 ## Known controlled targets
 
 `controlled_soft_intervention_mag(graph, observed=..., targets=...)`
-implements the 2019 augmentation, with a root for each distinct nonempty
-symmetric difference of the supplied target sets. An empty set denotes
-an observational regime. Empty differences correspond to isolated roots
-and are suppressed, as in Figure 2. The two-graph comparison uses the
+implements the 2019 augmentation. Supply at least one target set. An
+empty set denotes an observational regime. The function adds a root for
+each distinct nonempty symmetric difference between target sets and
+omits the isolated roots corresponding to empty differences, as in
+Figure 2. `controlled_soft_intervention_markov_equivalent` uses the
 same known targets for both DAGs.
 [Kocaoglu et al. (2019), Definition 3 and Theorem 2](https://proceedings.neurips.cc/paper/2019/file/c3d96fbd5b1b45096ff04c04038fff5d-Paper.pdf#page=6)
 
@@ -29,13 +31,13 @@ assert not controlled_soft_intervention_markov_equivalent(
 ## Candidate targets with mechanism labels
 
 `psi_soft_intervention_mag(graph, observed=..., regimes=...)` takes an
-ordered iterable of mappings. Each mapping states the proposed target
-variables and their mechanism labels for that regime. An absent variable
+nonempty ordered iterable of mappings. Each mapping states the proposed
+target variables and their mechanism labels for that regime. An absent variable
 keeps its original mechanism. Labels may be strings or integers, and
 are compared only within each variable. The F-nodes correspond to all
 pairs of distinct positions, so equal difference sets still have their
-separate comparison nodes. The comparison matches positions on both
-sides and returns `False` when the regime tuple lengths differ.
+separate comparison nodes. `psi_markov_equivalent` matches positions
+on both sides and returns `False` when the regime tuple lengths differ.
 [Jaber et al. (2020), Definitions 1 and 4 and Theorem 1](https://proceedings.neurips.cc/paper/2020/file/6cd9313ed34ef58bad3fdd504355e72c-Paper.pdf#page=4)
 
 ```python

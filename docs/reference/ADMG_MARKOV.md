@@ -1,9 +1,9 @@
 # ADMG Markov properties
 
-Both operations take a `DAG` or `AcyclicDirectedBidirectedGraph`.
-`ancestral_vertices` accepts a label or iterable of labels that includes
-every directed parent of each selected vertex. Invalid inputs raise
-`GraphValidationError`.
+These operations describe an ancestral margin of a `DAG` or
+`AcyclicDirectedBidirectedGraph`. When supplied, `ancestral_vertices`
+accepts a label or iterable of labels closed under directed ancestry.
+Invalid inputs raise `GraphValidationError`. [CADMG fixing and intrinsic sets](PUBLISHED_IDENTIFICATION.md#conditional-admgs-and-tian-adjustment)
 
 ## Head–tail partition
 
@@ -32,10 +32,11 @@ each factor conditions on a vertex in the other head.
 
 ## Ordered-local statements
 
-`admg_ordered_local_ci` takes a member of the supplied ancestral set
-with no directed child there. Its Markov blanket contains the other
-members of its district in the induced graph and the district's external
-directed parents. The returned `CIStatement` describes independence of
+`admg_ordered_local_ci(graph, vertex, ancestral_vertices=...)` takes a
+member of the supplied ancestral set with no directed child there.
+Its Markov blanket contains the other members of its district in the
+induced graph and the district's external directed parents. The returned
+`CIStatement` describes independence of
 the vertex and the remaining vertices given that blanket. An empty
 remainder gives a trivial statement. Open Causal Science proves the
 blanket separation and the implication from global Markov to ordered-local
