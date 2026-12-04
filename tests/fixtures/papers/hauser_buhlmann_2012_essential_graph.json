@@ -1,0 +1,31 @@
+{
+  "source": {
+    "title": "Characterization and Greedy Learning of Interventional Markov Equivalence Classes of Directed Acyclic Graphs",
+    "authors": ["Alain Hauser", "Peter Bühlmann"],
+    "year": 2012,
+    "url": "https://www.jmlr.org/papers/volume13/hauser12a/hauser12a.pdf",
+    "pdf_sha256": "e47b0958f58862eb385a80b3988ab5a781ecf769bf084922bd0bbb47d3c5a85b",
+    "location": "Figures 2 and 3, Definition 14, Algorithm 1, and Section 3.4"
+  },
+  "figure_2": {
+    "nodes": ["1", "2", "3", "4", "5", "6", "7"],
+    "D": [["2", "1"], ["2", "3"], ["3", "4"], ["1", "5"], ["2", "5"], ["2", "6"], ["3", "6"], ["3", "7"], ["4", "7"], ["5", "6"]],
+    "D1": [["1", "2"], ["2", "3"], ["3", "4"], ["5", "1"], ["5", "2"], ["2", "6"], ["3", "6"], ["3", "7"], ["4", "7"], ["5", "6"]],
+    "D2": [["2", "1"], ["3", "2"], ["4", "3"], ["1", "5"], ["2", "5"], ["2", "6"], ["3", "6"], ["7", "3"], ["7", "4"], ["5", "6"]]
+  },
+  "figure_3": {
+    "targets": [[], ["4"]],
+    "compelled": [["2", "6"], ["3", "4"], ["3", "6"], ["3", "7"], ["4", "7"], ["5", "6"]],
+    "undirected": [["1", "2"], ["1", "5"], ["2", "3"], ["2", "5"]]
+  },
+  "section_3_4": {
+    "nodes": ["1", "2", "3", "4", "5"],
+    "directed": [["2", "1"], ["3", "2"], ["3", "4"], ["4", "5"]],
+    "cases": [
+      {"targets": [[]], "compelled": [], "undirected": [["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"]], "class_size": 5},
+      {"targets": [[], ["2"]], "compelled": [["2", "1"], ["3", "2"]], "undirected": [["3", "4"], ["4", "5"]], "class_size": 3},
+      {"targets": [[], ["3"]], "compelled": [["2", "1"], ["3", "2"], ["3", "4"], ["4", "5"]], "undirected": [], "class_size": 1},
+      {"targets": [[], ["4"]], "compelled": [["3", "4"], ["4", "5"]], "undirected": [["1", "2"], ["2", "3"]], "class_size": 3}
+    ]
+  }
+}

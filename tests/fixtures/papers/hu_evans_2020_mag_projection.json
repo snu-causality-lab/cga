@@ -1,0 +1,36 @@
+{
+  "source": {
+    "title": "Faster algorithms for Markov equivalence",
+    "authors": ["Zhongyi Hu", "Robin Evans"],
+    "year": 2020,
+    "url": "https://proceedings.mlr.press/v124/hu20a/hu20a.pdf",
+    "pdf_sha256": "67f0bd04899513df3582ca11b76426c405952aab4dae4d1015930182738498b0",
+    "location": "Figure 2, Lemma 3.7, and Algorithm 2"
+  },
+  "cases": [
+    {
+      "panel": "2(i)",
+      "nodes": ["1", "2", "3", "4"],
+      "directed": [["4", "1"], ["3", "2"]],
+      "bidirected": [["1", "3"], ["2", "4"], ["3", "4"]],
+      "projected_directed": [["4", "1"], ["3", "2"]],
+      "projected_bidirected": [["1", "2"], ["1", "3"], ["2", "4"], ["3", "4"]]
+    },
+    {
+      "panel": "2(ii)",
+      "nodes": ["1", "2", "3"],
+      "directed": [["1", "2"], ["2", "3"]],
+      "bidirected": [["1", "3"]],
+      "projected_directed": [["1", "2"], ["1", "3"], ["2", "3"]],
+      "projected_bidirected": []
+    },
+    {
+      "panel": "2(iii)",
+      "nodes": ["1", "2", "3", "4"],
+      "directed": [["4", "1"], ["3", "2"]],
+      "bidirected": [["1", "2"], ["2", "4"], ["3", "4"]],
+      "projected_directed": [["4", "1"], ["3", "2"]],
+      "projected_bidirected": [["1", "2"], ["2", "4"], ["3", "4"]]
+    }
+  ]
+}

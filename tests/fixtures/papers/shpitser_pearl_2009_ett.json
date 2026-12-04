@@ -1,0 +1,17 @@
+{
+  "source": "https://ftp.cs.ucla.edu/pub/stat_ser/r349-ett.pdf",
+  "sha256": "78982afd7e7f8beeb09ad605ea25f1b3d4a91db455c05b88c920a50fc83a5f9b",
+  "pdf_page": 4,
+  "cases": {
+    "Figure 1(a)": {
+      "nodes": ["X", "Z", "Y"],
+      "directed": [["X", "Z"], ["Z", "Y"]],
+      "bidirected": [["X", "Y"]]
+    },
+    "Figure 3(a)": {
+      "nodes": ["S", "Z", "X", "Y"],
+      "directed": [["S", "Z"], ["Z", "X"], ["X", "Y"]],
+      "bidirected": [["S", "X"], ["S", "Y"]]
+    }
+  }
+}

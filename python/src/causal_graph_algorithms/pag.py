@@ -2,15 +2,21 @@ from __future__ import annotations
 
 import itertools
 import typing
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from typing import NoReturn, Self, SupportsIndex
 
+from ._validation import node_positions, normalize_seeds, require_vertex
 from .endpoint_marked import EndpointMarkedGraph, Mark
-from .errors import PAGDomainError
+from .errors import GraphValidationError, PAGDomainError
 from .maximality import MaximalAncestralGraph
 
 
 _Conclusion = tuple[str, str, Mark]
+
+
+class _OrientationConflict(RuntimeError):
+    """Orientation rules require incompatible endpoint marks."""
 
 
 class _PAGState:
@@ -96,7 +102,7 @@ class _PAGState:
             key = (at, other)
             previous = desired.get(key)
             if previous is not None and previous is not wanted:
-                raise RuntimeError(
+                raise _OrientationConflict(
                     "PAG orientation invariant failed in "
                     f"R{rule}: conflicting conclusions at {key!r}"
                 )
@@ -112,12 +118,12 @@ class _PAGState:
         for (at, other), wanted in ordered:
             current = self.mark(at, other)
             if current is None:
-                raise RuntimeError(
+                raise _OrientationConflict(
                     "PAG orientation invariant failed in "
                     f"R{rule}: missing adjacency {(at, other)!r}"
                 )
             if current is not Mark.CIRCLE and current is not wanted:
-                raise RuntimeError(
+                raise _OrientationConflict(
                     "PAG orientation invariant failed in "
                     f"R{rule}: endpoint {(at, other)!r} is "
                     f"{current.value}, wanted {wanted.value}"
@@ -553,36 +559,75 @@ _CAUSAL_RULES = (
 )
 
 
-def _closed_pag_topology(
-    graph: MaximalAncestralGraph,
+def _orient(
+    state: _PAGState,
+    rules: Iterable[tuple[int, Callable[[_PAGState], list[_Conclusion]]]],
 ) -> EndpointMarkedGraph:
-    state = _PAGState(graph)
     state.apply(0, _r0(state))
-
-    maximum_changing_passes = len(state.marks) + 1
-    for _ in range(maximum_changing_passes):
+    ordered_rules = tuple(rules)
+    for _ in range(len(state.marks) + 1):
         changed = False
-        for rule_number, rule in enumerate(_RULES, start=1):
+        for rule_number, rule in ordered_rules:
             changed = state.apply(rule_number, rule(state)) or changed
         if not changed:
             return state.topology()
     raise RuntimeError("closed PAG orientation failed to reach a fixed point")
 
 
+def _closed_pag_topology(
+    graph: MaximalAncestralGraph,
+) -> EndpointMarkedGraph:
+    return _orient(_PAGState(graph), enumerate(_RULES, start=1))
+
+
 def _causal_pag_topology(
     graph: MaximalAncestralGraph,
 ) -> EndpointMarkedGraph:
-    state = _PAGState(graph)
-    state.apply(0, _r0(state))
+    return _orient(_PAGState(graph), _CAUSAL_RULES)
 
-    maximum_changing_passes = len(state.marks) + 1
-    for _ in range(maximum_changing_passes):
-        changed = False
-        for rule_number, rule in _CAUSAL_RULES:
-            changed = state.apply(rule_number, rule(state)) or changed
-        if not changed:
-            return state.topology()
-    raise RuntimeError("causal PAG orientation failed to reach a fixed point")
+
+def orient_fci_skeleton(
+    skeleton: EndpointMarkedGraph, *,
+    separating_sets: Mapping[tuple[str, str], str | Iterable[str]],
+) -> EndpointMarkedGraph:
+    """Apply Zhang's R0–R10 to a supplied skeleton and separating sets.
+
+    Input edges are circle–circle. Supply a separator for every nonadjacent
+    pair under one underlying MAG model. The caller establishes correctness
+    of the skeleton and separators. The result is raw endpoint topology.
+    """
+    if not isinstance(skeleton, EndpointMarkedGraph) or any(
+        a is not Mark.CIRCLE or b is not Mark.CIRCLE
+        for _, a, _, b in skeleton.edges
+    ):
+        raise PAGDomainError("FCI orientation requires a circle-marked skeleton")
+    if not isinstance(separating_sets, Mapping):
+        raise PAGDomainError("separating_sets must map vertex pairs to selectors")
+    positions = node_positions(skeleton.nodes)
+    state = _PAGState.from_topology(skeleton, separators={})
+    for pair, selector in separating_sets.items():
+        if not isinstance(pair, tuple) or len(pair) != 2:
+            raise PAGDomainError("separator keys must be ordered pairs of vertex labels")
+        try:
+            left = require_vertex(positions, pair[0])
+            right = require_vertex(positions, pair[1])
+            given = normalize_seeds(positions, selector)
+        except GraphValidationError as error:
+            raise PAGDomainError(str(error)) from error
+        if left == right or state.adjacent(left, right) or {left, right} & given:
+            raise PAGDomainError("separators must be disjoint from their nonadjacent endpoints")
+        key = frozenset((left, right))
+        if key in state.separators and state.separators[key] != given:
+            raise PAGDomainError("opposite orderings specify different separators")
+        state.separators[key] = given
+
+    for left, right in itertools.combinations(skeleton.nodes, 2):
+        if not state.adjacent(left, right) and frozenset((left, right)) not in state.separators:
+            raise PAGDomainError(f"missing separator for {left!r}, {right!r}")
+    try:
+        return _orient(state, enumerate(_RULES, start=1))
+    except _OrientationConflict as error:
+        raise PAGDomainError(str(error)) from error
 
 
 @typing.final

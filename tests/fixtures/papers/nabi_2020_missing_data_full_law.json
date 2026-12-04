@@ -1,0 +1,11 @@
+{
+  "paper": "Nabi, Bhattacharya and Shpitser (2020), Full Law Identification in Graphical Models of Missing Data: Completeness Results",
+  "pdf": "https://proceedings.mlr.press/v119/nabi20a/nabi20a.pdf",
+  "pdf_sha256": "b6c09ad80e35d8f63ca1d1fc7813e29cfe88925778c544c49911819a2660ef7a",
+  "figure": "2(b)",
+  "nodes": ["X1", "X2", "X3", "R1", "R2", "R3"],
+  "directed": [["X1", "X2"], ["X2", "X3"], ["X1", "R2"], ["X1", "R3"], ["X2", "R3"], ["X3", "R1"], ["R3", "R2"], ["R2", "R1"]],
+  "bidirected": [["X1", "X3"], ["X2", "R3"]],
+  "scenario_4_additional_edge": ["R1", "R3"],
+  "responses": {"X1": "R1", "X2": "R2", "X3": "R3"}
+}

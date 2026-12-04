@@ -56,6 +56,8 @@ def formula_value(expression, model, *, experiment_interventions):
             return value
         if name == "ValueRatio":
             return evaluate(node.numerator, env) / evaluate(node.denominator, env)
+        if name == "ValueDifference":
+            return evaluate(node.left, env) - evaluate(node.right, env)
         if name == "ValueSummation":
             return sum((evaluate(node.body, env | dict(zip(node.indices, values)))
                         for values in product(*(i.states for i in node.indices))), Fraction())

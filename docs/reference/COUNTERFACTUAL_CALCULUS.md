@@ -101,7 +101,7 @@ criterion used by this implementation for the independent-root model class.
 
 ## Limits
 
-- **Theorem 2.5's completeness clause fails on fixed binary domains.** In
+- **The criterion in Theorem 2.5 is not complete on fixed binary domains.** In
   `X -> Y` with binary `X`, `Y_x0 ⊥ Y_x1 | X, Y` holds in every model, since
   each conditioning cell fixes one of the two terms by consistency, but it is not
   d-separated in `G_A`. With a third state of `X` it fails generically, so the

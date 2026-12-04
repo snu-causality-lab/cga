@@ -149,11 +149,29 @@ class ValueRatio(_ValueExpression):
         raise TypeError("ValueRatio cannot be subclassed")
 
 
-ValueExpression: TypeAlias = ValueProbability | ValueConstant | ValueProduct | ValueSummation | ValueRatio
+@final
+@dataclass(frozen=True, slots=True)
+class ValueDifference(_ValueExpression):
+    """The difference of two value-aware expressions."""
+    left: ValueExpression
+    right: ValueExpression
+
+    def __post_init__(self) -> None:
+        _require(self.left)
+        _require(self.right)
+
+    def __init_subclass__(cls, **kwargs: object) -> None:
+        raise TypeError("ValueDifference cannot be subclassed")
+
+
+ValueExpression: TypeAlias = (
+    ValueProbability | ValueConstant | ValueProduct | ValueSummation | ValueRatio | ValueDifference
+)
 
 
 def _require(value: object) -> ValueExpression:
-    if not isinstance(value, (ValueProbability, ValueConstant, ValueProduct, ValueSummation, ValueRatio)):
+    if not isinstance(value, (ValueProbability, ValueConstant, ValueProduct, ValueSummation,
+                              ValueRatio, ValueDifference)):
         raise CounterfactualDomainError("expected a value-aware formula node")
     return value
 
@@ -175,16 +193,20 @@ def _free_indices(value: object) -> frozenset[ValueIndex]:
                 known[id(node)] = frozenset().union(*(known[id(v)] for v in node.factors))
             elif isinstance(node, ValueSummation):
                 known[id(node)] = known[id(node.body)] - frozenset(node.indices)
-            else:
+            elif isinstance(node, ValueRatio):
                 known[id(node)] = known[id(node.numerator)] | known[id(node.denominator)]
+            else:
+                known[id(node)] = known[id(node.left)] | known[id(node.right)]
         else:
             pending.append((node, True))
             if isinstance(node, ValueProduct):
                 pending.extend((v, False) for v in node.factors)
             elif isinstance(node, ValueSummation):
                 pending.append((node.body, False))
-            else:
+            elif isinstance(node, ValueRatio):
                 pending.extend(((node.numerator, False), (node.denominator, False)))
+            else:
+                pending.extend(((node.left, False), (node.right, False)))
     return known[id(expression)]
 
 
@@ -270,11 +292,16 @@ def value_expression_to_tex(expression: ValueExpression) -> str:
                 arguments += r"\mid " + ", ".join(conditions)
             return r"P\left(" + arguments + r"\right)"
         if isinstance(value, ValueProduct):
-            return (r"\,".join(r"\left(" + visit(f) + r"\right)" if isinstance(f, (ValueSummation, ValueProduct))
+            return (r"\,".join(r"\left(" + visit(f) + r"\right)" if isinstance(f, (ValueSummation, ValueProduct, ValueDifference))
                                else visit(f) for f in value.factors) if value.factors else "1")
         if isinstance(value, ValueSummation):
             indices = ", ".join(index_tex(i) + r"\in\left\{" + ",".join(_tex_label(s, 0) for s in i.states)
                                 + r"\right\}" for i in value.indices)
             return r"\sum_{" + indices + "}" + r"\left(" + visit(value.body) + r"\right)"
+        if isinstance(value, ValueDifference):
+            right = visit(value.right)
+            if isinstance(value.right, ValueDifference):
+                right = r"\left(" + right + r"\right)"
+            return visit(value.left) + " - " + right
         return r"\frac{" + visit(value.numerator) + "}{" + visit(value.denominator) + "}"
     return visit(expression)

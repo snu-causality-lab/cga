@@ -1,0 +1,40 @@
+{
+  "paper": "Tikka and Karvanen (2018), Enhancing Identification of Causal Effects by Pruning",
+  "pdf": "https://www.jmlr.org/papers/volume18/17-563/17-563.pdf",
+  "pdf_sha256": "19ca96ff287da6bcd605c345704b8055212ac9ffe7decb3c9f857a73fb639802",
+  "figures": [
+    {
+      "figure": 2,
+      "nodes": ["W1", "W2", "X", "Z", "Y"],
+      "directed": [["W1", "W2"], ["W1", "X"], ["W2", "X"], ["X", "Z"], ["Z", "Y"]],
+      "bidirected": [["W1", "W2"], ["W1", "X"], ["X", "Y"]],
+      "interventions": ["X"],
+      "outcomes": ["Y"],
+      "candidates": ["W1", "W2"],
+      "remaining_interventions": ["X"],
+      "added_bidirected": []
+    },
+    {
+      "figure": 3,
+      "nodes": ["W1", "W2", "X1", "X2", "Z", "Y1", "Y2"],
+      "directed": [["W2", "W1"], ["W1", "X1"], ["W2", "X2"], ["X1", "Y1"], ["X2", "Z"], ["Z", "Y1"], ["Z", "Y2"]],
+      "bidirected": [["W1", "W2"], ["W1", "X1"], ["W2", "X2"], ["X1", "X2"], ["X1", "Z"], ["X2", "Y2"]],
+      "interventions": ["W1", "X1", "X2"],
+      "outcomes": ["Y1", "Y2"],
+      "candidates": ["W1", "W2"],
+      "remaining_interventions": ["X1", "X2"],
+      "added_bidirected": []
+    },
+    {
+      "figure": 4,
+      "nodes": ["W", "X1", "X2", "Z", "Y"],
+      "directed": [["W", "X1"], ["W", "X2"], ["X1", "Z"], ["X2", "Y"], ["Z", "Y"]],
+      "bidirected": [["W", "X1"], ["X1", "Y"], ["X2", "Z"]],
+      "interventions": ["X1", "X2"],
+      "outcomes": ["Y"],
+      "candidates": ["W"],
+      "remaining_interventions": ["X1", "X2"],
+      "added_bidirected": [["X1", "X2"]]
+    }
+  ]
+}
