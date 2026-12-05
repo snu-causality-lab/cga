@@ -1,6 +1,6 @@
 # Causal Graph Algorithms
 
-Given a causal graph, use CGA to check graphical separation, find covariates to adjust for, or derive a symbolic formula for a treatment effect. CGA implements published graph algorithms in Python and provides a C11 library for selected operations.
+Given a causal graph, use CGA to check graphical separation, find covariates to adjust for, derive a symbolic formula for a treatment effect, or estimate it from data for supported designs. CGA implements published methods in Python and provides a C11 library for selected operations.
 
 - [Quickstart](docs/QUICKSTART.md) follows one treatment effect through adjustment and identification with observational and experimental data.
 - [Choose an algorithm](docs/CHOOSE_AN_ALGORITHM.md) matches your query, graph type, and available distributions to a Python function and explains its results.
@@ -55,6 +55,7 @@ The references give each method's source, supported inputs, and result semantics
 | Soft interventions | Augmented MAGs and equivalence for controlled and unknown-target soft regimes. [Soft intervention graphs](docs/reference/SOFT_INTERVENTION.md) |
 | Missing data | Graphical recovery criteria, full-law formulas, and direct testability. [Missing-data graphs](docs/reference/MISSINGNESS.md) · [Full-law formulas](docs/reference/MISSING_DATA_FULL_LAW.md) |
 | Counterfactuals | Single-world templates and identification, treatment on the treated, experiment source selection for given factors, and counterfactual rule checks. [SWIG](docs/reference/SWIG.md) · [Identification](docs/reference/PUBLISHED_IDENTIFICATION.md#counterfactuals) · [Effect on the treated](docs/reference/EFFECT_ON_TREATED.md) · [CTFIDU source selection](docs/reference/CTFIDU_SOURCE.md) · [Calculus](docs/reference/COUNTERFACTUAL_CALCULUS.md) |
+| Estimation | Front-door plug-in means, graphical conditions and binary bounds for IV, and finite proximal bridge means. [Front-door estimation](docs/reference/FRONTDOOR_ESTIMATION.md) · [IV and 2SLS](docs/reference/IV_ESTIMATION.md) · [Proximal](docs/reference/PROXIMAL_ESTIMATION.md) · [DML example](docs/reference/DML_ESTIMATION.md) |
 | C11 library | Separation, projection, ancestral graph checks, MAG equivalence, loyal equivalent graph enumeration, and DAG adjustment validity. [Native API and bounds](docs/native.md) |
 
 </details>

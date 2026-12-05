@@ -65,6 +65,15 @@ deduplicate targets and order them canonically.
 [CTFIDU source selection](reference/CTFIDU_SOURCE.md) uses the supplied regime
 order, and its `source_index` refers to the original sequence.
 
+## Estimate an effect from data
+
+Given valid front-door mediators, use the [plug-in mean estimator](reference/FRONTDOOR_ESTIMATION.md)
+for categorical treatment and mediators and a numeric outcome. For a single
+instrument, see the [graphical condition, binary bounds, and 2SLS example](reference/IV_ESTIMATION.md).
+For treatment- and outcome-inducing proxies, see [finite bridge estimation](reference/PROXIMAL_ESTIMATION.md).
+The [DML example](reference/DML_ESTIMATION.md) uses DoubleML to estimate an effect
+under observed adjustment.
+
 ## Read the result
 
 Use the documented result type to tell success from failure. A successful
