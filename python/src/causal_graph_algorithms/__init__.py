@@ -172,6 +172,11 @@ from .fixing import (
     intrinsic_set_is_valid,
     intrinsic_sets,
 )
+from .frontdoor_adjustment import (
+    FrontdoorAdjustmentDomainError,
+    find_frontdoor_adjustment_set,
+    frontdoor_adjustment_set_is_valid,
+)
 from .generalized_identification import (
     GeneralizedIdentificationResult,
     GeneralizedNonIdentificationWitness,
@@ -437,6 +442,7 @@ __all__ = [
     "FixingBudgetExceeded",
     "FixingDomainError",
     "FixingSequenceResult",
+    "FrontdoorAdjustmentDomainError",
     "GeneralizedIdentificationResult",
     "GeneralizedNonIdentificationWitness",
     "GraphTextSyntaxError",
@@ -600,6 +606,7 @@ __all__ = [
     "find_ctfidu_source",
     "find_consistent_dag_extension",
     "find_directed_edge_visibility_witness",
+    "find_frontdoor_adjustment_set",
     "find_minimum_cost_intervention",
     "find_minimum_cost_proxy_adjustment",
     "find_fixing_sequence",
@@ -620,6 +627,7 @@ __all__ = [
     "fix_vertices",
     "fixable_vertices",
     "fixing_sequence_is_valid",
+    "frontdoor_adjustment_set_is_valid",
     "graph_from_json",
     "graph_from_text",
     "graph_to_canonical_json",
