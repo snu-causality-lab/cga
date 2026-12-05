@@ -29,6 +29,7 @@ from causal_graph_algorithms import (
     Ratio,
     Summation,
     identify_causal_effect,
+    simplify_identification_formula,
 )
 
 
@@ -1113,3 +1114,123 @@ def test_id_district_continuation_and_line_seven_ladder_do_not_recurse() -> None
     assert result.interventions == interventions
     assert set(outcomes) <= result.formula.free_variables
     assert result.formula.free_variables <= set(outcomes) | set(interventions)
+
+
+@pytest.mark.parametrize("admg_view", (False, True))
+def test_identification_formula_simplifies_tikka_karvanen_figure_3(
+    admg_view: bool,
+) -> None:
+    # Tikka and Karvanen (2017), Section 5, Figure 3.
+    # https://www.jmlr.org/papers/volume18/16-166/16-166.pdf#page=14
+    make_graph = _adbg if admg_view else _dag
+    graph = make_graph(
+        nodes=("Y", "Z", "W", "X"),
+        directed=(("Y", "Z"), ("Y", "X"), ("Z", "W"), ("Z", "X"), ("W", "X")),
+    )
+    result = identify_causal_effect(graph, outcomes="X", interventions="W")
+    assert isinstance(result, IdentifiedEffect)
+    assert result.formula == Summation(
+        ("Y", "Z"),
+        Product((
+            Probability("Y"),
+            Probability("Z", "Y"),
+            Probability("X", ("Y", "Z", "W")),
+        )),
+    )
+    expected = Summation("Z", Product((Probability("Z"), Probability("X", ("Z", "W")))))
+
+    simplified = simplify_identification_formula(result)
+
+    assert simplified == expected
+    assert simplified.free_variables == result.formula.free_variables
+    _assert_formula_matches_exact_binary_scm(result)
+    _assert_expression_matches_exact_binary_scm(
+        graph, outcomes=("X",), interventions=("W",), expression=simplified
+    )
+
+
+def test_identification_formula_simplifies_reordered_admg_factors() -> None:
+    # Y ↔ X changes the order of the ID product while Y ⟂ W | Z still holds.
+    graph = _adbg(
+        nodes=("Y", "Z", "W", "X"),
+        directed=(("Y", "Z"), ("Y", "X"), ("Z", "W"), ("Z", "X"), ("W", "X")),
+        bidirected=(("Y", "X"),),
+    )
+    result = identify_causal_effect(graph, outcomes="X", interventions="W")
+    assert isinstance(result, IdentifiedEffect)
+    assert result.formula == Summation(
+        ("Y", "Z"),
+        Product((
+            Product((Probability("Y"), Probability("X", ("Y", "Z", "W")))),
+            Probability("Z", "Y"),
+        )),
+    )
+
+    simplified = simplify_identification_formula(result)
+
+    assert simplified == Summation(
+        "Z", Product((Probability("X", ("Z", "W")), Probability("Z")))
+    )
+    _assert_formula_matches_exact_binary_scm(result)
+    _assert_expression_matches_exact_binary_scm(
+        graph, outcomes=("X",), interventions=("W",), expression=simplified
+    )
+
+
+@pytest.mark.parametrize("bidirected", (False, True))
+def test_identification_formula_does_not_simplify_without_figure_3_independence(
+    bidirected: bool,
+) -> None:
+    # Either Y → W or Y ↔ W breaks Y ⟂ W | Z with the same raw ID formula.
+    nodes = ("Y", "Z", "W", "X")
+    directed = (("Y", "Z"), ("Y", "X"), ("Z", "W"), ("Z", "X"), ("W", "X"))
+    graph = (
+        _adbg(nodes=nodes, directed=directed, bidirected=(("Y", "W"),))
+        if bidirected
+        else _dag(nodes=nodes, directed=directed + (("Y", "W"),))
+    )
+    result = identify_causal_effect(graph, outcomes="X", interventions="W")
+    assert isinstance(result, IdentifiedEffect)
+    assert isinstance(result.formula, Summation)
+    assert result.formula.variables == ("Y", "Z")
+    invalid_reduction = Summation("Z", Product((Probability("Z"), Probability("X", ("Z", "W")))))
+
+    assert simplify_identification_formula(result) is result.formula
+    _assert_formula_matches_exact_binary_scm(result)
+    topology = graph.topology
+    table = _observational_distribution(topology, variant=0)
+    assert any(
+        _evaluate_expression(result.formula, table, topology.nodes, values)
+        != _evaluate_expression(invalid_reduction, table, topology.nodes, values)
+        for values in ({"X": x, "W": w} for x, w in itertools.product((0, 1), repeat=2))
+    )
+
+
+def test_identification_formula_eliminates_one_independent_parent() -> None:
+    graph = _dag(
+        nodes=("Y", "W", "X"),
+        directed=(("Y", "X"), ("W", "X")),
+    )
+    result = identify_causal_effect(graph, outcomes="X", interventions="W")
+    assert isinstance(result, IdentifiedEffect)
+    assert result.formula == Summation("Y", Product((Probability("Y"), Probability("X", ("Y", "W")))))
+
+    simplified = simplify_identification_formula(result)
+
+    assert simplified == Probability("X", "W")
+    _assert_expression_matches_exact_binary_scm(
+        graph, outcomes=("X",), interventions=("W",), expression=simplified
+    )
+
+
+def test_identification_formula_simplification_requires_an_identified_effect() -> None:
+    graph = _adbg(
+        nodes=("B", "A"),
+        directed=(("B", "A"),),
+        bidirected=(("B", "A"),),
+    )
+    result = identify_causal_effect(graph, outcomes="A", interventions="B")
+    assert isinstance(result, NonIdentifiedEffect)
+
+    with pytest.raises(IdentificationDomainError):
+        simplify_identification_formula(result)  # type: ignore[arg-type]

@@ -172,6 +172,7 @@ from .fixing import (
     intrinsic_set_is_valid,
     intrinsic_sets,
 )
+from .formula_simplification import simplify_identification_formula
 from .frontdoor_adjustment import (
     FrontdoorAdjustmentDomainError,
     find_frontdoor_adjustment_set,
@@ -683,6 +684,7 @@ __all__ = [
     "sample_cpdag_dag",
     "selection_adjustment_pair_is_valid",
     "sequential_adjustment_is_valid",
+    "simplify_identification_formula",
     "smucler_adjustment_set",
     "swig_template",
     "tian_adjustment_to_uca",
