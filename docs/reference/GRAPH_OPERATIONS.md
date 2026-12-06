@@ -35,9 +35,15 @@ inducing path, or `maximal_ancestral_extension(graph)` to preserve the graph's
 m-separation model while adding the required edges. The [maximality tests](../../tests/python/test_maximality_contract.py)
 reproduce Richardson–Spirtes Figures 9 and 13.
 
-From a validated MAG, construct a `ClosedPAG` for its full equivalence
-class or a `CausalPAG` for its no-selection class. The latter requires a
-MAG with no undirected edges. [PAG construction and class listing](MAG_ENUMERATION.md)
+## PAG views and orientation
+
+| Operation | Represented object |
+| --- | --- |
+| `ClosedPAG.from_mag(mag)` | The full Markov equivalence class of the validated MAG, including any members with undirected edges. |
+| `CausalPAG.from_mag(mag)` | The restriction to members without undirected edges for no-selection causal queries. The input MAG must also have no undirected edges. |
+| `orient_fci_skeleton(skeleton, separating_sets=...)` | Raw `EndpointMarkedGraph` output from applying the orientation rules to a supplied skeleton and separating sets. The caller establishes validity of those inputs. |
+
+[PAG construction and class listing](MAG_ENUMERATION.md) · [FCI orientation](FCI_ORIENTATION.md)
 
 ## Topology conversion, serialization and rendering
 
@@ -48,6 +54,23 @@ MAG with no undirected edges. [PAG construction and class listing](MAG_ENUMERATI
 | `graph_to_canonical_json(graph)` and `graph_from_json(data)` | Round-trip raw topology with schema `cga.graph/1` in declared vertex order. Invalid data raises `SchemaError`. |
 | `graph_from_text(text, family=...)` and `graph_to_text(graph)` | Parse human-readable graph text into the specified raw topology and render it in canonical text form. |
 | `graph_to_svg(graph)` | Deterministic SVG rendering for small supported graph views and raw topologies. |
+
+## Ancestry and possible paths
+
+The topology methods `directed_ancestors_*` and `directed_descendants_*`
+follow directed paths. In an ancestral graph, `anterior_*` also permits
+undirected edges before the directed part of a path into the seed.
+The `_reflexive` methods retain the seeds, and the `_strict` methods exclude
+the entire seed set.
+
+On `EndpointMarkedGraph`, `possible_ancestors_*` and `possible_descendants_*`
+use consecutive edges, with no arrowhead pointing backward along the path.
+[Conditional adjustment](CONDITIONAL_ADJUSTMENT.md) and
+[MPDAG identification](PUBLISHED_IDENTIFICATION.md#equivalence-classes) use
+a path criterion that also checks backward arrowheads on chords. In the MPDAG
+`A — B — C` with `C → A`, the edgewise test reaches `C` along `A — B — C`.
+The chord-aware test rejects this path because `C → A` points into its start.
+[LaPlante and Perković, §2](https://proceedings.mlr.press/v238/laplante24a/laplante24a.pdf#page=3) · [Perković, Example 3.8](https://proceedings.mlr.press/v124/perkovic20a/perkovic20a.pdf#page=6)
 
 ## PDAGs, Meek rules, and background knowledge
 
@@ -68,8 +91,8 @@ CPDAG proves the full essential graph of a DAG MEC. MPDAG proves all invariant
 orientations of its consistent extension set, potentially restricted by knowledge.
 Semidirected cycles can be valid: `A → B`, `B — C`, `C — A` is extendable.
 A chordless undirected four-cycle is acyclic but has no consistent DAG extension.
-Tail-tail edges in these views express unresolved DAG orientation, unlike their
-selection interpretation in an ancestral graph. A causal PAG is not a CPDAG.
+Tail-tail edges in these views express unresolved DAG orientation. In ancestral
+graphs they represent undirected edges in the selection model.
 
 Extensions preserve the original skeleton, directed edges, and **exact unshielded
 colliders** using [Dor–Tarsi's potential-sink construction](https://ftp.cs.ucla.edu/pub/stat_ser/r185-dor-tarsi.pdf).
@@ -131,15 +154,18 @@ assert ges_delete_is_valid(diamond, "X", "Y", heads="P")
 
 ## CI values, oracles, and graphoid deductions
 
+`d_separated_sets` and `m_separated_sets` require both endpoint sets to be
+nonempty. The endpoint sets and the conditioning set must be pairwise disjoint.
+
 `CIStatement(left, right, given=())` uses sets, canonicalizes symmetry, and requires
-pairwise disjoint roles. Strings mean one vertex, not a character sequence. Empty
-left/right denotes trivial CI. `CIScope(nodes)` declares the universe; unknown
-labels are rejected when a statement is used in a scope.
+pairwise disjoint roles. A string denotes one vertex label. An empty left or
+right set denotes trivial CI. `CIScope(nodes)` declares the allowed labels.
 
 `CIOracle` is a callable protocol taking one `CIStatement` and returning **bool**.
-`SeparationCIOracle(graph)` accepts fully specified separation views and reports
-exact graph separation. Under Markov, `True` entails distributional CI; interpreting
-`False` as distributional dependence additionally requires faithfulness.
+`SeparationCIOracle(graph)` returns `True` for a valid trivial statement and
+checks exact separation otherwise. Under the Markov property, separation entails
+distributional CI. Inferring distributional dependence from connection requires
+faithfulness.
 `CachedCIOracle(oracle, max_entries=10000)` caches symmetric queries and records
 underlying `calls` and `cache_hits`. Eviction preserves answers. It does not certify
 the oracle or convert a p-value/unknown into a Boolean. Statistical CI decisions

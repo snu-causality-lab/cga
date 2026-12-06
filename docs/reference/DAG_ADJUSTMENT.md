@@ -23,8 +23,12 @@ The O-set minimizes each component's asymptotic OLS variance among valid
 adjustment sets in the cited causal linear model. This is not a finite-sample MSE
 guarantee, a claim about every estimator, or a matrix Loewner-order result.
 The construction itself only reads the graph and requires no coefficients.
-Nonparametric efficiency requires its own assumptions; see
-[Smucler adjustment](SMUCLER_ADJUSTMENT.md).
+Nonparametric variance comparisons have their own premises. The
+Rotnitzky–Smucler companion records the outcome-descendant condition needed
+for Theorem 7 and the d-separation and support premises of the finite-law Lean
+comparison. For a known DAG with hidden variables, see the separate Smucler
+construction.
+[Rotnitzky and Smucler proof companion](https://github.com/snu-causality-lab/open-causal-science/blob/63e4c1d35786a5fd9496931bf796dfdec035c19d/docs/papers/rotnitzky-smucler-2020-efficient-adjustment.md#d-separation-and-the-o-set) · [Smucler adjustment](SMUCLER_ADJUSTMENT.md)
 
 ## Public API
 
@@ -86,6 +90,12 @@ X to Y, and let `forb = de(cn) ∪ X`, with reflexive descendants. The O-set is
 `pa(cn) \ forb`. Proper paths cannot pass through another intervention. The
 implementation computes them by reachability in the induced graph excluding X.
 Using `de(X) ∩ an(Y)` without this restriction is incorrect for joint interventions.
+
+`DAGOptimalAdjustmentSet.forbidden_vertices` uses Henckel et al.'s treatment-inclusive
+`forb`. The ordinary adjustment API uses Perković et al.'s `Forb`, the descendant
+closure of `cn` in a DAG. Both APIs require adjustment vertices to avoid the query
+endpoints.
+[Perković et al., Definition 3 and DAG construction](https://github.com/snu-causality-lab/open-causal-science/blob/63e4c1d35786a5fd9496931bf796dfdec035c19d/docs/papers/perkovic-et-al-2018-dag-adjustment.md#dag-back-door-construction)
 
 Validity checks the forbidden restriction and separation in the proper back-door
 graph, removing just the first edge of each proper causal path. Pruning makes one

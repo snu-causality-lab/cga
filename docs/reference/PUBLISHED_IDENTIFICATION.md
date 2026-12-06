@@ -24,7 +24,10 @@ ID applies the intrinsic-district test to the full requested effect before
 constructing a formula. A nonidentified strict subquery alone cannot establish
 the result for the full query. The tests include the [exact-query hedge
 example](../../tests/fixtures/papers/shpitser_2023_figure1c_hedge_counterexample.json).
-IDC applies do-calculus Rule 2 and records any hedge for the reduced joint query.
+IDC treats `conditioned_on` as query evidence. Rule 2 allows some evidence
+vertices to move into the intervention set. Any returned hedge concerns the
+reduced joint query. [Covariate adjustment for a conditional effect](CONDITIONAL_ADJUSTMENT.md)
+keeps the supplied conditioning set fixed and sums over additional covariates.
 
 For gID and c-gID, each entry in `experiment_interventions` declares a full
 kernel over the other vertices at every assignment of that target. For example,
@@ -149,18 +152,32 @@ checker and checks Figures 4 and 5 in Lean. [OCS paper record](https://github.co
 
 ## Equivalence classes
 
-- `identify_pag_causal_effect` covers marginal intervention effects in a
-  no-selection `CausalPAG`. It uses the possible-descendant criterion in the
-  extended IDP algorithm. `NonIdentifiedPAGEffect` records the target and
-  kernel vertices of the terminal IDP step.
-  [Jaber, Ribeiro, Zhang, and Bareinboim, R-86](https://causalai.net/r86.pdf)
+- `identify_pag_causal_effect` implements the marginal IDP procedure for
+  `P(Y | do(X))` in a no-selection `CausalPAG`, using the possible-descendant
+  criterion in Proposition 2. The full May 2022 R-86 gives this procedure as
+  Algorithm 1 and presents conditional PAG identification separately as CIDP
+  in Algorithm 2. `NonIdentifiedPAGEffect` reports graph-class nonidentification.
+  Its `terminal_target_vertices` and `terminal_kernel_vertices` identify the
+  terminal IDP subproblem.
+  [Jaber, Ribeiro, Zhang, and Bareinboim, R-86](https://causalai.net/r86.pdf#page=7)
 - `identify_mpdag_causal_effect` accepts `DAG`, `CPDAG`, and `MPDAG` in the
-  fully observed DAG model. It returns a bucket factorization or a
-  `NonIdentifiedMPDAGEffect` with a proper possibly causal path starting with
-  an undirected edge. `enumerate_mpdag_effects` uses the same graph views for
-  the IDGraphs split into subclasses that each identify the effect.
+  fully observed DAG model. It returns a factorization over undirected
+  components (MPDAG buckets) or a `NonIdentifiedMPDAGEffect` with a proper
+  possibly causal path starting with an undirected edge. Its
+  [path criterion](GRAPH_OPERATIONS.md#ancestry-and-possible-paths) checks
+  backward arrowheads on chords. `enumerate_mpdag_effects` uses the same graph
+  views for the IDGraphs split into subclasses that each identify the effect.
   [Perković, UAI 2020](https://proceedings.mlr.press/v124/perkovic20a.html),
   [Guo and Perković, AISTATS 2021](https://proceedings.mlr.press/v130/guo21c.html)
+
+In a fixed causal diagram, a district, or c-component, is a bidirected-connected
+set maximal under inclusion. In the R-86 PAG procedure, buckets are components
+of circle–circle edges in the current induced graph. The pc-relation joins
+distinct vertices when there is a collider path with no visible edge and can
+fail transitivity. The search uses the input PAG's visibility labels throughout.
+OCS checks Example 3 and proves the quotient step under stated kernel and
+support premises.
+[Representative districts](https://github.com/snu-causality-lab/open-causal-science/blob/63e4c1d35786a5fd9496931bf796dfdec035c19d/docs/papers/jaber-zhang-bareinboim-2019-idp.md) · [R-86 proof companion](https://github.com/snu-causality-lab/open-causal-science/blob/63e4c1d35786a5fd9496931bf796dfdec035c19d/docs/papers/jaber-et-al-2022-marginal-idp.md#proposition-2s-bucket-quotient)
 
 ## Conditional ADMGs and Tian adjustment
 
@@ -180,11 +197,13 @@ identification expression and its factors. [Jung, Tian, and Bareinboim, NeurIPS 
 
 ## Selection recovery
 
-Use a known DAG or ADMG and a `Probability` for the complete selected joint,
-with the value of one directed sink fixed. The other vertices are the
-variables of that joint. Declare any same-population margin as an unconditional
-`Probability` over a subset of those variables. The caller supplies compatible
-distributions and support for the ratios in the formulas.
+Use a known DAG or ADMG and a `Probability` for the complete selected joint.
+Its `conditioned_on` names the selection sink and `conditioned_values` gives
+the fixed selection value. The other vertices are the variables of that joint.
+The selected distribution is the input data source. Conditional-effect query
+evidence is supplied separately. Declare any same-population margin as an
+unconditional `Probability` over a subset of those variables. The caller
+supplies compatible distributions and support for the ratios in the formulas.
 
 - `recover_conditional_distribution` implements the conditional recovery
   criterion. It can also read a conditional distribution from an unconditional

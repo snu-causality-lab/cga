@@ -4,6 +4,7 @@ Given a causal graph, use CGA to check graphical separation, find covariates to 
 
 - [Quickstart](docs/QUICKSTART.md) follows one treatment effect through adjustment and identification with observational and experimental data.
 - [Choose an algorithm](docs/CHOOSE_AN_ALGORITHM.md) matches your query, graph type, and available distributions to a Python function and explains its results.
+- [Notation for causal graphs](https://github.com/snu-causality-lab/open-causal-science/tree/main/docs/notation) maps paper notation and assumptions to CGA contracts and Lean results.
 
 ## Install
 

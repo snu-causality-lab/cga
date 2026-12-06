@@ -40,6 +40,9 @@ raise `RungeAdjustmentDomainError` for invalid inputs. The
 [post-treatment example](#source-interpretation-and-reproducibility) explains
 why the public conditioning domain requires this premise.
 Ancestors and descendants in the paper are reflexive; mediators exclude X and Y.
+The OCS forbidden-set proof uses the same restriction on S and assumes a
+topological ranking for the directed edges.
+[Forbidden-set avoidance in Lean](https://github.com/snu-causality-lab/open-causal-science/blob/63e4c1d35786a5fd9496931bf796dfdec035c19d/docs/papers/runge-2021-o-set.md#forbidden-set-avoidance)
 
 The immutable result uses the graph's declaration order for every tuple. Results
 are created only by the algorithm functions: direct construction and
@@ -55,6 +58,11 @@ are created only by the algorithm functions: direct construction and
 | `graphical_optimality` | `unique_adjustment_set or (criterion_i and criterion_ii)`; `None` if unevaluated or no adjustment exists |
 | `criterion_i`, `criterion_ii` | The two conditions in Theorem 3; `None` if unevaluated or inapplicable |
 | `unique_adjustment_set` | Whether only one additional adjustment set exists given S; `None` if unevaluated or inapplicable |
+
+The full covariate set in the paper's regression is `O ∪ S`. The API returns
+`O` in `o_set` and the covariates additional to S in `adjustment_set`.
+[Conditional adjustment](CONDITIONAL_ADJUSTMENT.md) uses `conditioned_on` for
+LaPlante–Perković's Z and sums over a separately found adjustment set S.
 
 `runge_o_set` performs only construction and validity checks. It leaves the four
 Theorem 3 fields `None`. When adjustment is possible, `runge_optimal_adjustment`

@@ -24,6 +24,7 @@ nonempty treatment/outcome sets; Z may be empty. Every conditioning vertex must
 lie outside the graph's **possible descendants of X**. The condition is checked
 using the source's nonlocal definition: a possible directed path has no arrowhead
 at an earlier vertex from any later vertex, including a chord.
+[Example contrasting the two path definitions](GRAPH_OPERATIONS.md#ancestry-and-possible-paths)
 
 ```text
 conditional_adjustment_set_is_valid(
@@ -41,7 +42,8 @@ These functions, `ConditionalAdjustmentSet`, `ConditionalAdjustmentNotFound`,
 `ConditionalAdjustmentResourceLimitError` are exported from
 `causal_graph_algorithms`. A string means one vertex label; other iterables
 supply label sets. DAG/CPDAG inputs use the MPDAG case of the criterion and
-construction below. The candidate S is supplied as keyword `adjustment`.
+construction below. `conditioned_on` supplies the fixed set Z. The candidate S
+is supplied as keyword `adjustment` and is summed out in the formula.
 
 The checker tests whether a supplied S identifies
 

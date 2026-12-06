@@ -28,11 +28,11 @@ The MPDAG constructor checks closure under Meek's rules. Use
 
 | Task | Graph and inputs | Entry point | Result |
 | --- | --- | --- | --- |
-| Test graphical separation | `DAG` for d-separation. DAG, ADMG, `AncestralGraph`, or MAG for m-separation. Supply endpoints and the conditioning set. | `d_separated_sets`, `m_separated_sets`. [CI and oracles](reference/GRAPH_OPERATIONS.md#ci-values-oracles-and-graphoid-deductions) | Boolean separation for the supplied query. |
+| Test graphical separation | `DAG` for d-separation. DAG, ADMG, `AncestralGraph`, or MAG for m-separation. Supply two nonempty endpoint sets and a conditioning set, all pairwise disjoint. | `d_separated_sets`, `m_separated_sets`. [CI and oracles](reference/GRAPH_OPERATIONS.md#ci-values-oracles-and-graphoid-deductions) | Boolean separation for the supplied query. |
 | Find a separator with eligibility constraints | DAG, ADMG, `AncestralGraph`, or MAG. Supply endpoints and any required or allowed vertices. | `find_m_separator`, `find_minimal_m_separator`, or `find_minimum_cost_m_separator`. [Separator search](reference/SEPARATOR_SEARCH.md) | A separator satisfying the constraints, or `SeparatorNotFound` when no separator exists within them. |
 | Find an ordinary adjustment set | DAG, known ADMG, no-selection MAG, `CausalPAG`, or `CPDAG`. Supply interventions and outcomes. | `find_adjustment_set` or `find_minimum_cost_adjustment_set`. [Adjustment example](QUICKSTART.md#find-an-adjustment-set) · [Constrained search](reference/SEPARATOR_SEARCH.md) | Valid covariates, possibly empty. `AdjustmentNotFound` concerns this adjustment criterion and the supplied constraints. |
 | Find front-door mediators | DAG. Supply treatments and outcomes, and optionally required and allowed mediators. | `find_frontdoor_adjustment_set`. [Front-door search](reference/FRONTDOOR_ADJUSTMENT.md) | The largest valid mediator set, possibly empty, or `None` if no set meets the constraints. |
-| Find covariates for a conditional treatment effect | DAG, CPDAG, MPDAG, or `CausalPAG`. Conditioning must exclude possible descendants of treatment. | `find_conditional_adjustment_set`. [Conditional adjustment](reference/CONDITIONAL_ADJUSTMENT.md) | Covariates and a conditional formula, or `ConditionalAdjustmentNotFound` for this adjustment criterion. |
+| Find covariates for a conditional treatment effect | DAG, CPDAG, MPDAG, or `CausalPAG`. The fixed `conditioned_on` set must exclude possible descendants of treatment under the paper's path criterion. | `find_conditional_adjustment_set`. [Conditional adjustment](reference/CONDITIONAL_ADJUSTMENT.md) | Additional covariates to sum over and a conditional formula, or `ConditionalAdjustmentNotFound` for this adjustment criterion. |
 | Find covariate blocks for sequential treatments | Known DAG or ADMG. Supply outcomes and a topological treatment order. | `find_minimal_sequential_adjustment`. [Sequential adjustment](reference/SEQUENTIAL_ADJUSTMENT.md) | Covariate blocks for the sequence, or `SequentialAdjustmentNotFound` for this treatment order. |
 | Identify an intervention effect from observation | Known DAG or ADMG and query labels. The formula uses the observational joint. Use IDC when the query includes observed conditions. | `identify_causal_effect` (ID), `identify_conditional_causal_effect` (IDC), or `identify_causal_effect_with_pruning`. [ID and IDC](reference/PUBLISHED_IDENTIFICATION.md#known-dags-and-acyclic-directed-mixed-graphs) · [Pruning](reference/ID_PRUNING.md) | A formula or a nonidentification result with a hedge. IDC records the hedge for the reduced joint query. |
 | Simplify an observational ID formula | An `IdentifiedEffect` from ordinary ID. Equivalence holds on a strictly positive finite observational joint compatible with its graph. | `simplify_identification_formula`. [Formula simplification](reference/PUBLISHED_IDENTIFICATION.md#simplify-an-observational-id-formula) | A formula with eligible summations removed, or the original formula. |
@@ -49,15 +49,17 @@ The MPDAG constructor checks closure under Meek's rules. Use
 To inspect an equivalence class, [count or sample its DAGs](reference/CPDAG_SAMPLING.md)
 or [construct the essential graph under known interventions](reference/INTERVENTIONAL_ESSENTIAL_GRAPHS.md).
 For mixed graphs, see [ADMG to MAG conversion](reference/ADMG_TO_MAG.md)
-and [PAG orientation from separating sets](reference/FCI_ORIENTATION.md).
+and [PAG views and orientation](reference/GRAPH_OPERATIONS.md#pag-views-and-orientation).
 To extract testable implications of a given graph, see
 [observational equality constraints](reference/TIAN_CONSTRAINTS.md).
 
 For efficient adjustment, see the [DAG O-set](reference/DAG_ADJUSTMENT.md) for
 a fully observed linear causal model, [Smucler et al.](reference/SMUCLER_ADJUSTMENT.md)
-for a known DAG with a specified measurable subset, or
-[Runge](reference/RUNGE_ADJUSTMENT.md) for a known ADMG. If you have an exact
-conditional independence oracle without a supplied graph, see the
+for a known DAG with a specified observed subset, or
+[Runge](reference/RUNGE_ADJUSTMENT.md) for a known ADMG with an optional fixed
+conditioning set. For the role of `conditioned_on` in identification, see
+[IDC](reference/PUBLISHED_IDENTIFICATION.md#known-dags-and-acyclic-directed-mixed-graphs).
+With an exact conditional independence oracle and no supplied graph, see the
 [LSAS rules](reference/LSAS_SELECTION.md).
 
 For gID, c-gID, and CTFIDU source selection, `experiment_interventions=[()]`
