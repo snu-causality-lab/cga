@@ -1,9 +1,7 @@
 # Chain graphs
 
-To compare the examples with the Lean exports, run
-`python tests/compare_lean_graph_operations.py /path/to/open-causal-science/replay/fixtures --chain-graphs`
-from the CGA repository root. The directory must contain the three basic
-graph operation fixtures and `chain-graphs.json`.
+To compare these examples with Lean, see the
+[`--chain-graphs` replay instructions](GRAPH_OPERATIONS.md#compare-the-lean-graph-replays).
 
 `ChainGraph.from_graph(topology)` validates an `EndpointMarkedGraph` with
 directed arrows and undirected lines. When each undirected component is

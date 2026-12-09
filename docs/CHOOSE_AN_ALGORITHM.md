@@ -4,7 +4,6 @@ Start with the query, the graph you have, and the distributions you can use.
 Identification and recovery take graph and query inputs, with symbolic source
 declarations where needed. Evaluating the returned formulas is a separate
 step that uses the corresponding distributions.
-[Full algorithm catalog](../README.md#algorithms-and-references)
 
 ## Prepare the graph
 
@@ -62,8 +61,24 @@ or [iterate its DAGs](reference/DAG_ENUMERATION.md). To compare experiments,
 [construct the essential graph under known interventions](reference/INTERVENTIONAL_ESSENTIAL_GRAPHS.md).
 For mixed graphs, see [ADMG to MAG conversion](reference/ADMG_TO_MAG.md)
 and [PAG views and orientation](reference/GRAPH_OPERATIONS.md#pag-views-and-orientation).
+Use [MAG enumeration](reference/MAG_ENUMERATION.md) to list compatible
+graphs and [FCI orientation](reference/FCI_ORIENTATION.md) to orient a
+skeleton from separation sets. For implications of an ADMG's structure,
+see the [head–tail partition and ordered-local CI](reference/ADMG_MARKOV.md).
 To extract testable implications of a given graph, see
 [observational equality constraints](reference/TIAN_CONSTRAINTS.md).
+
+For an undirected graph, see [perfect elimination orders and forests](reference/CHORDAL.md).
+For a linear DAG model, see [trek separation](reference/TREK_SEPARATION.md).
+For controlled or unknown-target soft regimes, see [soft-intervention equivalence](reference/SOFT_INTERVENTION.md).
+For district-kernel interventions and proxy experiments, see [experimental design](reference/EXPERIMENTAL_DESIGN.md).
+
+The [identification reference](reference/PUBLISHED_IDENTIFICATION.md) includes
+the [recanting-district criterion](reference/PUBLISHED_IDENTIFICATION.md#recanting-districts).
+For counterfactual graphs and rule checks, see [SWIGs](reference/SWIG.md)
+and the [counterfactual calculus](reference/COUNTERFACTUAL_CALCULUS.md).
+For recovery and testability with missing data, see [missingness graphs](reference/MISSINGNESS.md).
+See the [C11 API](native.md) for supported native operations and their contracts.
 
 For efficient adjustment, see the [DAG O-set](reference/DAG_ADJUSTMENT.md) for
 a fully observed linear causal model, [Smucler et al.](reference/SMUCLER_ADJUSTMENT.md)

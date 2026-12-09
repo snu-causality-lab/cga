@@ -22,14 +22,20 @@ assert "D" not in restricted.topology.nodes
 
 ## Compare the Lean graph replays
 
-Give `tests/compare_lean_graph_operations.py` the Open Causal Science
-`replay/fixtures` directory containing `nandy-independence-map.json`,
-`ancestral-instrument.json` and `sigma-separation.json`. The comparison
-checks the public CGA results against the Lean verdicts.
+From the CGA root with CGA installed, pass the `replay/fixtures` directory
+from an OCS checkout that contains `nandy-independence-map.json`,
+`ancestral-instrument.json` and `sigma-separation.json`. The
+[OCS proof map](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/cga.md)
+describes the Lean results.
 
 ```sh
 python tests/compare_lean_graph_operations.py /path/to/open-causal-science/replay/fixtures
 ```
+
+Add `--chain-graphs` to also check `chain-graphs.json` in the same
+directory. The comparison uses CGA's public σ-separation API for σ verdicts.
+The ordinary m-separation diagnostic on the cyclic input uses an internal
+function.
 
 ## Latent projection, ancestral marginalization and selection
 
