@@ -56,7 +56,7 @@ With Make and a C11 compiler that supports ASan and UBSan, `make test PYTHON=pyt
 
 The [release guide](docs/RELEASING.md) covers versioning and running the Quickstart from an installed wheel.
 
-For Lean comparisons, follow the OCS instructions for [m-separation examples](https://github.com/snu-causality-lab/open-causal-science/blob/fb92293741a2aac754c07193eb369d995d28745b/docs/cga.md#compare-the-m-separation-examples), [DAG d-separation](https://github.com/snu-causality-lab/open-causal-science/blob/fb92293741a2aac754c07193eb369d995d28745b/docs/cga.md#compare-the-dag-separation-queries), or the [mixed-graph arrival search](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/cga.md#compare-the-mixed-graph-arrival-search).
+Replay the [graph operation fixtures](docs/reference/GRAPH_OPERATIONS.md#compare-the-lean-graph-replays) or follow the OCS instructions for [m-separation examples](https://github.com/snu-causality-lab/open-causal-science/blob/fb92293741a2aac754c07193eb369d995d28745b/docs/cga.md#compare-the-m-separation-examples), [DAG d-separation](https://github.com/snu-causality-lab/open-causal-science/blob/fb92293741a2aac754c07193eb369d995d28745b/docs/cga.md#compare-the-dag-separation-queries), or the [mixed-graph arrival search](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/cga.md#compare-the-mixed-graph-arrival-search).
 
 ## License
 

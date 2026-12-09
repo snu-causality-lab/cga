@@ -29,8 +29,7 @@ assert result.separating_sets[frozenset(("A", "C"))] == ()
 
 The unrestricted search returns the true skeleton when the oracle gives the
 exact CI model of a DAG on the supplied vertices. To limit the search, set
-`max_conditioning_size` to a nonnegative integer. The limit is inclusive,
-and the result then describes the deletions found through that level. The
-operation returns the skeleton and separating sets. Orientation is a
-separate step of PC.
+`max_conditioning_size` to a nonnegative integer. The result records the
+deletions found through that level, inclusive. Orientation is a separate
+step of PC.
 [Theorems 2–3 and Section 4.1](https://jmlr.org/papers/volume15/colombo14a/colombo14a.pdf#page=12)

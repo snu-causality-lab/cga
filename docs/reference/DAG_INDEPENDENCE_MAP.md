@@ -8,15 +8,12 @@ the inclusion holds. A `DAGIndependenceMapViolation` gives a pair of vertices
 that is d-separated in the candidate and d-connected in the reference under
 the returned conditioning set.
 
-For each vertex in the candidate's topological order, the procedure checks
-separation from all preceding nonparents given the candidate parents. These
-ordered local Markov statements suffice for graphical independence
-containment. When a statement fails, the first d-connected vertex in that
-set gives the singleton witness. Topological ties follow the candidate's
-vertex order. The procedure decides the relation in Definition 2.2 and
-Theorem 4.1 of Nandy, Hauser and Maathuis (2018) via the ordered local basis.
-The OCS companion proves the paper's structural characterization and
-links the ordered local Markov argument.
+To decide the inclusion in Definition 2.2, the search checks the candidate's
+ordered local Markov statements in the reference. It tests each vertex
+against its preceding nonparents given its candidate parents. The first
+d-connected nonparent gives the singleton witness. Topological ties follow
+the candidate's vertex order. The OCS companion proves the structural
+characterization in Theorem 4.1 and links the ordered local Markov argument.
 [Definition 2.2](https://arxiv.org/pdf/1507.02608v6#page=7) ·
 [Theorem 4.1](https://arxiv.org/pdf/1507.02608v6#page=10) ·
 [OCS companion](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/nandy-hauser-maathuis-2018-arges.md)

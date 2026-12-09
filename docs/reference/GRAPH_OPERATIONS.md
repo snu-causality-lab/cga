@@ -22,20 +22,19 @@ assert "D" not in restricted.topology.nodes
 
 ## Compare the Lean graph replays
 
-From the CGA root with CGA installed, pass the `replay/fixtures` directory
-from an OCS checkout that contains `nandy-independence-map.json`,
-`ancestral-instrument.json` and `sigma-separation.json`. The
-[OCS proof map](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/cga.md)
-describes the Lean results.
+With CGA installed, run the comparison from its source root. Pass the
+[OCS fixture directory at `60a1b41`](https://github.com/snu-causality-lab/open-causal-science/tree/60a1b41ff7c0d9e28c0e64d6dd52fdef8f62d821/replay/fixtures)
+or a directory of fresh exports. The default run checks independence
+maps, ancestral instruments, and σ-separation.
 
 ```sh
 python tests/compare_lean_graph_operations.py /path/to/open-causal-science/replay/fixtures
 ```
 
-Add `--chain-graphs` to also check `chain-graphs.json` in the same
-directory. The comparison uses CGA's public σ-separation API for σ verdicts.
-The ordinary m-separation diagnostic on the cyclic input uses an internal
-function.
+Add `--chain-graphs` to include `chain-graphs.json`. The σ verdicts use
+CGA's public API. The comparison also checks one ordinary m-separation
+verdict on the cyclic graph with an internal function.
+[Lean exporters and proof scope](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/cga.md#compare-independence-maps-ancestral-instruments-and-σ-separation)
 
 ## Latent projection, ancestral marginalization and selection
 

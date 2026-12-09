@@ -11,12 +11,11 @@ causes with bidirected edges.
 ## Checking m-adjustment sets
 
 `m_adjustment_set_is_valid(graph, treatment, outcome, adjustment)` checks
-Saadati and Tian's graphical Definition 8 on a `MissingnessGraph`. The
-treatment, outcome and adjustment roles contain distinct substantive
-variables. Interpret a response indicator of one as observed. The check
-uses the indicator for each partially observed member of the query and the
-proposed adjustment set. It applies the proper back-door separation and
-the two separations in the treatment-cut graphs.
+Saadati and Tian's graphical Definition 8 on a `MissingnessGraph`. Use
+disjoint substantive sets, with nonempty treatment and outcome sets.
+The criterion excludes forbidden adjustment vertices and tests separation
+in the proper back-door and treatment-cut graphs. It uses response value
+one for the partially observed variables in the three supplied sets.
 
 `iter_m_adjustment_sets(graph, treatment, outcome, allowed=...)` lists all
 sets satisfying Definition 8 within the supplied allowed set. It considers

@@ -30,10 +30,9 @@ of the outcome even when the empty set is valid.
 [2020 nearest-separator procedure](https://proceedings.mlr.press/v115/van-der-zander20a/van-der-zander20a.pdf#page=7) ·
 [OCS proof companion](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/van-der-zander-textor-liskiewicz-2015-conditional-instruments.md)
 
-The return value is an `AncestralInstrument` with the variables and a
-conditioning tuple in graph order. A `None` result rules out a graphical
-ancestral instrument for the supplied candidate. Other candidates can be
-queried individually. Invalid graphs or variable roles raise
+The result is an `AncestralInstrument` with the three variable labels and
+a graph-ordered conditioning tuple, or `None` if the candidate fails the
+graphical criterion. Invalid graphs or variable roles raise
 `AncestralInstrumentDomainError`. Estimating the direct coefficient uses a
 compatible linear SEM and statistical relevance, such as a nonzero partial
 covariance between instrument and treatment given the returned covariates.

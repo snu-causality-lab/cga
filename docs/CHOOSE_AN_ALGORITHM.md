@@ -28,8 +28,8 @@ The MPDAG constructor checks closure under Meek's rules. Use
 | Task | Graph and inputs | Entry point | Result |
 | --- | --- | --- | --- |
 | Test graphical separation | `DAG` for d-separation. DAG, ADMG, `AncestralGraph`, or MAG for m-separation. Supply two nonempty endpoint sets and a conditioning set, all pairwise disjoint. | `d_separated_sets`, `m_separated_sets`. [CI and oracles](reference/GRAPH_OPERATIONS.md#ci-values-oracles-and-graphoid-deductions) | Boolean separation for the supplied query. |
-| Test σ-separation with directed cycles | `DirectedBidirectedGraph`, two disjoint endpoint sets, and a disjoint conditioning set. | `sigma_separated_sets`. [σ-separation](reference/SIGMA_SEPARATION.md) | Boolean separation under the marked-walk criterion. |
-| Test separation in a chain graph | `ChainGraph` and a choice of LWF or AMP interpretation. | `lwf_separated_sets` or `amp_p_separated_sets`. [Chain graphs](reference/CHAIN_GRAPHS.md) · [AMP](reference/AMP_SEPARATION.md) | Boolean separation under the selected interpretation. |
+| Test σ-separation | `DirectedBidirectedGraph` (cycles allowed). Supply two nonempty endpoint sets and a conditioning set, all pairwise disjoint. | `sigma_separated_sets`. [σ-separation](reference/SIGMA_SEPARATION.md) | Boolean. |
+| Test separation in a chain graph | `ChainGraph` with two nonempty endpoint sets and a conditioning set, all pairwise disjoint. | `lwf_separated_sets` or `amp_p_separated_sets`. [LWF](reference/CHAIN_GRAPHS.md#lwf-separation) · [AMP](reference/AMP_SEPARATION.md) | Boolean under the chosen interpretation. |
 | Find an inclusion-minimal LWF separator | `ChainGraph`, two endpoints, and optionally an allowed set. | `find_minimal_lwf_separator`. [LWF separators](reference/LWF_SEPARATORS.md) | A separator within the allowed set, possibly empty, or `None`. |
 | Compare the independences of two DAGs | Reference and candidate DAGs on the same labeled vertices. | `find_dag_independence_map_violation`. [Independence maps](reference/DAG_INDEPENDENCE_MAP.md) | A candidate CI that fails in the reference, or `None` when all hold. |
 | Restrict an observational equivalence class to a subset | `CPDAG` and a possibly ancestral set. | `restrict_cpdag`. [CPDAG restriction](reference/GRAPH_OPERATIONS.md#restrict-a-cpdag-to-a-possibly-ancestral-set) | The CPDAG of the restricted representatives. |
@@ -54,31 +54,14 @@ The MPDAG constructor checks closure under Meek's rules. Use
 | Find an experiment for a consistent counterfactual factor | Known DAG or ADMG, an already formed consistent factor's district, and ordered hard-intervention regimes. | `find_ctfidu_source`. [CTFIDU source selection](reference/CTFIDU_SOURCE.md) | First admissible source index and fixing sequence. `None` means the supplied regimes cannot reach the district. |
 | Enumerate parent choices for IDA | `CPDAG` and treatment labels. | `ida_parent_sets`, `joint_ida_parent_sets`, or `joint_ida_parent_counts`. [IDA parent sets](reference/IDA.md) | Parent choices or their multiplicities. Effect computation also needs the population covariance for the corresponding linear model. |
 | Find controls for an ancestral instrument | DAG, a direct treatment-to-outcome arrow, candidate instrument, and measured vertices. | `find_ancestral_instrument`. [Ancestral IV](reference/ANCESTRAL_IV.md) | A graphical instrument with its conditioning set, or `None` for this candidate. |
-| Design perfect interventions in advance | Observational `CPDAG` to minimize the number of targets, or an undirected chordal skeleton and vertex costs to minimize additive cost. | `minimum_cpdag_intervention_targets` or `find_minimum_cost_skeleton_design`. [Experimental design](reference/EXPERIMENTAL_DESIGN.md#designing-fixed-interventions-on-a-cpdag) | Target sets that distinguish every representative in the supplied graph class. |
+| Minimize the number of perfect experiments | Observational `CPDAG`. | `minimum_cpdag_intervention_targets`. [Fixed CPDAG design](reference/EXPERIMENTAL_DESIGN.md#designing-fixed-interventions-on-a-cpdag) | Target sets that distinguish every representative. |
+| Minimize the cost of perfect experiments | Undirected chordal skeleton and optional vertex costs. | `find_minimum_cost_skeleton_design`. [Minimum-cost skeleton design](reference/EXPERIMENTAL_DESIGN.md#designing-minimum-cost-interventions-on-a-chordal-skeleton) | Target sets that separate every skeleton edge, with their exact additive cost. |
 
-To inspect an equivalence class, [count or sample its DAGs](reference/CPDAG_SAMPLING.md)
-or [iterate its DAGs](reference/DAG_ENUMERATION.md). To compare experiments,
-[construct the essential graph under known interventions](reference/INTERVENTIONAL_ESSENTIAL_GRAPHS.md).
-For mixed graphs, see [ADMG to MAG conversion](reference/ADMG_TO_MAG.md)
-and [PAG views and orientation](reference/GRAPH_OPERATIONS.md#pag-views-and-orientation).
-Use [MAG enumeration](reference/MAG_ENUMERATION.md) to list compatible
-graphs and [FCI orientation](reference/FCI_ORIENTATION.md) to orient a
-skeleton from separation sets. For implications of an ADMG's structure,
-see the [head–tail partition and ordered-local CI](reference/ADMG_MARKOV.md).
-To extract testable implications of a given graph, see
-[observational equality constraints](reference/TIAN_CONSTRAINTS.md).
-
-For an undirected graph, see [perfect elimination orders and forests](reference/CHORDAL.md).
-For a linear DAG model, see [trek separation](reference/TREK_SEPARATION.md).
-For controlled or unknown-target soft regimes, see [soft-intervention equivalence](reference/SOFT_INTERVENTION.md).
-For district-kernel interventions and proxy experiments, see [experimental design](reference/EXPERIMENTAL_DESIGN.md).
-
-The [identification reference](reference/PUBLISHED_IDENTIFICATION.md) includes
-the [recanting-district criterion](reference/PUBLISHED_IDENTIFICATION.md#recanting-districts).
-For counterfactual graphs and rule checks, see [SWIGs](reference/SWIG.md)
-and the [counterfactual calculus](reference/COUNTERFACTUAL_CALCULUS.md).
-For recovery and testability with missing data, see [missingness graphs](reference/MISSINGNESS.md).
-See the [C11 API](native.md) for supported native operations and their contracts.
+- **Equivalence classes.** [Count or sample DAGs](reference/CPDAG_SAMPLING.md), [iterate DAG extensions](reference/DAG_ENUMERATION.md), or [construct an interventional essential graph](reference/INTERVENTIONAL_ESSENTIAL_GRAPHS.md).
+- **Mixed graphs.** [Convert an ADMG to a MAG](reference/ADMG_TO_MAG.md), [enumerate MAGs](reference/MAG_ENUMERATION.md), or use [PAG views](reference/GRAPH_OPERATIONS.md#pag-views-and-orientation) and [FCI orientation from separating sets](reference/FCI_ORIENTATION.md).
+- **Graph structure and implications.** [ADMG head–tail partition and ordered-local CI](reference/ADMG_MARKOV.md), [observational equality constraints](reference/TIAN_CONSTRAINTS.md), [chordal elimination orders and forests](reference/CHORDAL.md), and [trek separation in linear DAG models](reference/TREK_SEPARATION.md).
+- **Interventions and counterfactuals.** [Soft-intervention equivalence](reference/SOFT_INTERVENTION.md), [district-kernel and proxy experiment design](reference/EXPERIMENTAL_DESIGN.md), [identification](reference/PUBLISHED_IDENTIFICATION.md) including [recanting districts](reference/PUBLISHED_IDENTIFICATION.md#recanting-districts), [SWIGs](reference/SWIG.md), and [counterfactual calculus](reference/COUNTERFACTUAL_CALCULUS.md).
+- **Other references.** [Recovery and testability with missing data](reference/MISSINGNESS.md) and the [C11 API](native.md).
 
 For efficient adjustment, see the [DAG O-set](reference/DAG_ADJUSTMENT.md) for
 a fully observed linear causal model, [Smucler et al.](reference/SMUCLER_ADJUSTMENT.md)

@@ -234,9 +234,9 @@ means the criterion admits no adjustment pair within the supplied constraints.
 `recover_selection_odds_ratio` returns a value-aware formula for the
 population odds ratio when a supplied covariate order passes Equation (1).
 Give a fully observed, population-Markov DAG containing the exposure-to-outcome
-arrow and a selection sink. Both exposure and outcome must be binary. The
-first implementation takes the paper's baseline conditioning set $C$ to be
-empty. Supply the ordered covariates and their fixed values as `stratum`.
+arrow and a selection sink. Exposure and outcome are binary, and the
+paper's baseline conditioning set $C$ is empty. Supply the ordered
+covariates and their fixed values as `stratum`.
 
 ```python
 from causal_graph_algorithms import DAG, DirectedBidirectedGraph, recover_selection_odds_ratio
