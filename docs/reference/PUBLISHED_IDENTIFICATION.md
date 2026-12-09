@@ -229,6 +229,36 @@ supplies compatible distributions and support for the ratios in the formulas.
 `RecoveryBudgetExceeded` reports resource exhaustion. `NoSelectionAdjustmentPair`
 means the criterion admits no adjustment pair within the supplied constraints.
 
+### Recover an odds ratio
+
+`recover_selection_odds_ratio` returns a value-aware formula for the
+population odds ratio when a supplied covariate order passes Equation (1).
+Give a fully observed, population-Markov DAG containing the exposure-to-outcome
+arrow and a selection sink. Both exposure and outcome must be binary. The
+first implementation takes the paper's baseline conditioning set $C$ to be
+empty. Supply the ordered covariates and their fixed values as `stratum`.
+
+```python
+from causal_graph_algorithms import DAG, DirectedBidirectedGraph, recover_selection_odds_ratio
+
+graph = DAG.from_graph(DirectedBidirectedGraph(
+    nodes=("X", "Y", "W", "S"),
+    directed=(("X", "Y"), ("X", "S"), ("Y", "W"), ("W", "S")),
+))
+formula = recover_selection_odds_ratio(
+    graph, exposure="X", outcome="Y", selection="S", stratum=(("W", "0"),),
+)
+assert formula is not None
+```
+
+For Figure 2 this formula is $p_{00}p_{11}/(p_{01}p_{10})$, where the
+four positive cells are conditional on $W=0,S=1$. Set `exposure_values`,
+`outcome_values`, or `selection_value` to override the default binary
+labels. `None` leaves recovery unresolved for the supplied order. The
+operation checks that order with the sufficient direction of Theorem 4.
+[Chen and Pearl (2013), Figure 2 and Theorem 4](https://proceedings.mlr.press/v31/chen13b.pdf) ·
+[OCS paper companion](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/chen-pearl-2013-selection-bias-odds-ratio.md)
+
 ## Counterfactuals
 
 `identify_counterfactual` and `identify_conditional_counterfactual` take a

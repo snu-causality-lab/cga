@@ -12,12 +12,14 @@ failure meanings and corrections to the printed adjustment pseudocode.
 """
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import InitVar, dataclass
 from typing import Literal, TypeAlias, final
 
 from ._immutable import _ImmutableValue
 from ._validation import node_positions, normalize_seeds
+from .counterfactual import CounterfactualDomainError, ValueLiteral
+from .counterfactual_probability import ValueProbability, ValueProduct, ValueRatio
 from .directed_bidirected import AcyclicDirectedBidirectedGraph, DAG, DirectedBidirectedGraph
 from .errors import GraphValidationError
 from .identification import (
@@ -26,7 +28,7 @@ from .identification import (
     _product, _summation, _topological_order, identify_causal_effect,
 )
 from .probability import Probability, ProbabilityExpression, Ratio
-from .separation import m_separated_sets
+from .separation import d_separated, m_separated_sets
 from .separators import SeparatorNotFound, find_m_separator
 
 
@@ -208,6 +210,62 @@ def recover_conditional_distribution(
                                       "conditional_separation_failed", _token=_TOKEN)
     return RecoveredDistribution(graph, data, yo, xo, (), _from_data(data, yo, xo),
                                  "conditional", _token=_TOKEN)
+
+
+def recover_selection_odds_ratio(
+    graph: DAG, *, exposure: str, outcome: str, selection: str,
+    stratum: Sequence[tuple[str, str]] = (), selection_value: str = "1",
+    exposure_values: tuple[str, str] = ("0", "1"),
+    outcome_values: tuple[str, str] = ("0", "1"),
+) -> ValueRatio | None:
+    """Use Chen–Pearl Equation (1) for the supplied covariate order with C empty.
+
+    The fully observed population DAG must contain exposure → outcome and
+    selection must be a sink. Exposure and outcome each have two states.
+    The returned formula requires positive selected cells in the fixed stratum.
+    None means the supplied order failed the sufficient recovery criterion.
+    """
+    if not isinstance(graph, DAG):
+        raise RecoveryDomainError("odds-ratio recovery requires a fully observed DAG")
+    stratum = tuple(stratum)
+    if any(not isinstance(pair, (tuple, list)) or len(pair) != 2 for pair in stratum):
+        raise RecoveryDomainError("stratum must contain ordered vertex/state pairs")
+    order = tuple(node for node, _ in stratum)
+    nodes = (exposure, outcome, selection, *order)
+    if any(not isinstance(node, str) or node not in graph.topology.nodes for node in nodes):
+        raise RecoveryDomainError("odds-ratio roles must be known vertices")
+    if len(set(nodes)) != len(nodes):
+        raise RecoveryDomainError("odds-ratio roles must be distinct")
+    if (exposure, outcome) not in graph.topology.directed:
+        raise RecoveryDomainError("odds-ratio recovery requires the arrow X → Y")
+    if any(source == selection for source, _ in graph.topology.directed):
+        raise RecoveryDomainError("the selection vertex must be a sink")
+    if any(isinstance(states, str) or len(states) != 2 or states[0] == states[1]
+           for states in (exposure_values, outcome_values)):
+        raise RecoveryDomainError("exposure and outcome each need two distinct states")
+    try:
+        x0, x1 = (ValueLiteral(exposure, value) for value in exposure_values)
+        y0, y1 = (ValueLiteral(outcome, value) for value in outcome_values)
+        given = tuple((node, ValueLiteral(node, value))
+                      for node, value in (*stratum, (selection, selection_value)))
+    except CounterfactualDomainError as error:
+        raise RecoveryDomainError(str(error)) from error
+
+    for index, node in enumerate((*order, selection)):
+        earlier = order[:index]
+        if not (d_separated(graph, exposure, node, (outcome, *earlier))
+                or d_separated(graph, outcome, node, (exposure, *earlier))):
+            return None
+
+    kernel = Probability((exposure, outcome), conditioned_on=(*order, selection))
+
+    def cell(x: ValueLiteral, y: ValueLiteral) -> ValueProbability:
+        return ValueProbability(kernel, ((exposure, x), (outcome, y), *given))
+
+    return ValueRatio(
+        ValueProduct((cell(x0, y0), cell(x1, y1))),
+        ValueProduct((cell(x0, y1), cell(x1, y0))),
+    )
 
 
 def _proper_backdoor(graph: RecoveryGraph, x: frozenset[str], y: frozenset[str]

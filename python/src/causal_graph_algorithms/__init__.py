@@ -306,6 +306,7 @@ from .selection_recovery import (
     iter_selection_adjustment_pairs,
     recover_causal_effect,
     recover_conditional_distribution,
+    recover_selection_odds_ratio,
     selection_adjustment_pair_is_valid,
 )
 from .proxy_adjustment import ProxyAdjustmentDesign, find_minimum_cost_proxy_adjustment
@@ -679,6 +680,7 @@ __all__ = [
     "recover_causal_effect",
     "recover_causal_effect_with_external_data",
     "recover_conditional_distribution",
+    "recover_selection_odds_ratio",
     "runge_o_set",
     "runge_optimal_adjustment",
     "sample_cpdag_dag",
