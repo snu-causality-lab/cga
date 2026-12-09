@@ -10,8 +10,9 @@ from .directed_bidirected import (
     DAG,
     DirectedBidirectedGraph,
 )
-from .endpoint_marked import EndpointMarkedGraph
+from .endpoint_marked import EndpointMarkedGraph, Mark
 from .maximality import MaximalAncestralGraph
+from .pdag import CPDAG, PDAGDomainError
 
 
 def _directed_bidirected_induced_subgraph(
@@ -47,6 +48,26 @@ def _endpoint_marked_induced_subgraph(
             if edge[0] in retained_set and edge[2] in retained_set
         ),
     )
+
+
+def restrict_cpdag(graph: CPDAG, retained: str | Iterable[str]) -> CPDAG:
+    """Induce a CPDAG on a possibly ancestral set as in SNAP Lemma 3.1.
+
+    Every DAG represented by graph must keep every parent of a retained
+    vertex. A crossing undirected edge or an arrow into the retained set
+    violates that requirement.
+    """
+    if not isinstance(graph, CPDAG):
+        raise PDAGDomainError("possibly ancestral restriction requires a validated CPDAG")
+    topology = graph.topology
+    kept = normalize_seeds(node_positions(topology.nodes), retained)
+    if any(
+        (a in kept and b not in kept and b_mark is Mark.TAIL)
+        or (b in kept and a not in kept and a_mark is Mark.TAIL)
+        for a, a_mark, b, b_mark in topology.edges
+    ):
+        raise PDAGDomainError("retained vertices must form a possibly ancestral set")
+    return CPDAG.from_graph(_endpoint_marked_induced_subgraph(topology, kept))
 
 
 @overload

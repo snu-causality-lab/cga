@@ -7,7 +7,9 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from ._validation import node_positions, normalize_seeds, require_vertex
+from .chordal import EliminationForest, chordal_elimination_forest
 from .directed_bidirected import AcyclicDirectedBidirectedGraph, DAG, DirectedBidirectedGraph
+from .endpoint_marked import EndpointMarkedGraph, Mark
 from .equivalence import dag_markov_equivalent
 from .errors import GraphValidationError, MarkovEquivalenceDomainError
 from .pdag import CPDAG, PDAG
@@ -90,6 +92,116 @@ def unseparated_skeleton_edges(
     return tuple(unseparated)
 
 
+def _chordal_coloring(forest: EliminationForest, vertices: set[str]) -> dict[str, int]:
+    colors: dict[str, int] = {}
+    for bag in reversed(forest.bags):
+        if bag.vertex in vertices:
+            used = {colors[v] for v in bag.separator if v in colors}
+            colors[bag.vertex] = next(c for c in range(len(used) + 1) if c not in used)
+    return colors
+
+
+def minimum_cpdag_intervention_targets(graph: CPDAG) -> tuple[tuple[str, ...], ...]:
+    """Choose fixed perfect interventions using Hauser–Bühlmann Corollary 2.
+
+    With an observational CPDAG, the returned targets distinguish all
+    representatives. Their number is the ceiling of log2 of the largest
+    chain-component clique size. A fully oriented graph needs no targets.
+    """
+    if not isinstance(graph, CPDAG):
+        raise GraphValidationError("minimum experiment count requires a validated CPDAG")
+    topology = graph.topology
+    lines = EndpointMarkedGraph(
+        nodes=topology.nodes,
+        edges=(edge for edge in topology.edges if edge[1] is edge[3] is Mark.TAIL),
+    )
+    forest = chordal_elimination_forest(lines)
+    colors = _chordal_coloring(forest, set(lines.nodes))
+    return tuple(
+        tuple(v for v in lines.nodes if colors[v] & (1 << bit))
+        for bit in range(max(colors.values(), default=0).bit_length())
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class MinimumCostSkeletonDesign:
+    """Perfect-intervention targets and their additive vertex cost."""
+
+    targets: tuple[tuple[str, ...], ...]
+    total_cost: Fraction
+
+
+def _intervention_weights(
+    nodes: tuple[str, ...], costs: Mapping[str, int | Fraction] | None,
+) -> dict[str, Fraction]:
+    weights = dict.fromkeys(nodes, Fraction(1))
+    if costs is not None:
+        positions = node_positions(nodes)
+        for node, cost in costs.items():
+            require_vertex(positions, node)
+            if isinstance(cost, bool) or not isinstance(cost, (int, Fraction)) or cost < 0:
+                raise GraphValidationError("intervention costs must be nonnegative integers or Fractions")
+            weights[node] = Fraction(cost)
+    return weights
+
+
+def find_minimum_cost_skeleton_design(
+    graph: EndpointMarkedGraph, *, costs: Mapping[str, int | Fraction] | None = None,
+) -> MinimumCostSkeletonDesign:
+    """Return a minimum-cost separating design on a chordal undirected skeleton.
+
+    Kocaoglu–Dimakis–Vishwanath Theorem 2 uses the color classes of the
+    complement of a maximum-weight independent set. The number of experiments
+    is unrestricted. Omitted vertex costs are one.
+    """
+    forest = chordal_elimination_forest(graph)
+    weights = _intervention_weights(graph.nodes, costs)
+    children: dict[str, list[str]] = {vertex: [] for vertex in forest.order}
+    free: dict[str, Fraction] = {}
+    forced: dict[str, dict[str, Fraction]] = {}
+    include_when_free: set[str] = set()
+    # A clique separator carries either one selected vertex or no selection.
+    # Each vertex contributes its weight once, in its own elimination bag.
+    for bag in forest.bags:
+        vertex = bag.vertex
+        descendants = children[vertex]
+        without = sum((free[child] for child in descendants), Fraction())
+        with_vertex = weights[vertex] + sum(
+            (forced[child].get(vertex, free[child]) for child in descendants), Fraction(),
+        )
+        free[vertex] = max(without, with_vertex)
+        if with_vertex >= without:
+            include_when_free.add(vertex)
+        forced[vertex] = {
+            v: sum((forced[child].get(v, free[child]) for child in descendants), Fraction())
+            for v in bag.separator
+        }
+        if bag.parent is not None:
+            children[bag.parent].append(vertex)
+
+    chosen: dict[str, str | None] = {}
+    cover = set(graph.nodes)
+    for bag in reversed(forest.bags):
+        inherited = None if bag.parent is None else chosen[bag.parent]
+        if inherited in bag.separator:
+            chosen[bag.vertex] = inherited
+        elif bag.vertex in include_when_free:
+            chosen[bag.vertex] = bag.vertex
+            cover.remove(bag.vertex)
+        else:
+            chosen[bag.vertex] = None
+
+    colors = _chordal_coloring(forest, cover)
+    groups: list[list[str]] = [[] for _ in range(max(colors.values(), default=-1) + 1)]
+    for v in graph.nodes:
+        if v in cover:
+            groups[colors[v]].append(v)
+    return MinimumCostSkeletonDesign(
+        tuple(tuple(group) for group in groups),
+        sum((weights[v] for v in cover), Fraction()),
+    )
+
+
 def _single_district(
     graph: AcyclicDirectedBidirectedGraph, target: str | Iterable[str]
 ) -> frozenset[str]:
@@ -157,13 +269,7 @@ def find_minimum_cost_intervention(
     if eligible & subset:
         raise GraphValidationError("allowed intervention vertices must be outside the target")
 
-    weights = {node: Fraction(1) for node in topology.nodes}
-    if costs is not None:
-        for node, cost in costs.items():
-            require_vertex(positions, node)
-            if isinstance(cost, bool) or not isinstance(cost, (int, Fraction)) or cost < 0:
-                raise GraphValidationError("intervention costs must be nonnegative integers or Fractions")
-            weights[node] = Fraction(cost)
+    weights = _intervention_weights(topology.nodes, costs)
 
     best: tuple[Fraction, int, tuple[int, ...]] | None = None
     seen: set[frozenset[str]] = set()

@@ -13,6 +13,7 @@ from .adjustment import (
 from .admg_markov import ADMGHeadTail, admg_head_tail_partition, admg_ordered_local_ci
 from .admg_projection import admg_to_mag
 from .ancestral import AncestralGraph
+from .ancestral_iv import AncestralInstrument, AncestralInstrumentDomainError, find_ancestral_instrument
 from .ancestral_transform import ancestral_marginal_condition_transform
 from .chordal import EliminationBag, EliminationForest, chordal_elimination_forest
 from .conditional_adjustment import (
@@ -123,6 +124,8 @@ from .endpoint_marked import (
     EndpointMarkedGraph,
     Mark,
 )
+from .dag_enumeration import iter_dag_extensions
+from .dag_independence_map import DAGIndependenceMapViolation, find_dag_independence_map_violation
 from .equivalence import (
     dag_markov_equivalent,
     mag_markov_equivalent,
@@ -145,9 +148,12 @@ from .errors import (
 )
 from .experimental_design import (
     MinimumCostIntervention,
+    MinimumCostSkeletonDesign,
     dag_intervention_markov_equivalent,
     find_minimum_cost_intervention,
+    find_minimum_cost_skeleton_design,
     hedge_hull,
+    minimum_cpdag_intervention_targets,
     unseparated_skeleton_edges,
 )
 from .external_selection_recovery import (
@@ -267,6 +273,7 @@ from .pag_identification import (
     PAGIdentificationResult,
     identify_pag_causal_effect,
 )
+from .pc_stable import PCStableSkeleton, pc_stable_skeleton
 from .pdag import (
     CPDAG,
     MPDAG,
@@ -358,7 +365,8 @@ from .soft_intervention import (
     psi_markov_equivalent,
     psi_soft_intervention_mag,
 )
-from .subgraph import induced_subgraph
+from .sigma_separation import sigma_separated, sigma_separated_sets
+from .subgraph import induced_subgraph, restrict_cpdag
 from .svg import graph_to_svg
 from .swig import SWIGTemplate, SWIGVertex, swig_template
 from .text_io import (
@@ -377,6 +385,7 @@ from .tian_constraints import (
     TianFunctionalConstraint,
     enumerate_tian_constraints,
 )
+from .tiered_mpdag import tiered_mpdag
 from .trek_separation import trek_separated
 from .visibility import (
     DirectedEdgeVisibilityWitness,
@@ -395,6 +404,8 @@ __all__ = [
     "AdjustmentSet",
     "AncestralDomainError",
     "AncestralGraph",
+    "AncestralInstrument",
+    "AncestralInstrumentDomainError",
     "AncestralMultiWorldNetwork",
     "BackgroundKnowledge",
     "CADMG",
@@ -431,6 +442,7 @@ __all__ = [
     "DAG",
     "DAGAdjustmentDomainError",
     "DAGAdjustmentNotApplicable",
+    "DAGIndependenceMapViolation",
     "DAGOptimalAdjustmentSet",
     "DirectedBidirectedGraph",
     "DirectedEdgeVisibilityWitness",
@@ -483,6 +495,7 @@ __all__ = [
     "MPDAGIdentificationResult",
     "Mark",
     "MinimumCostIntervention",
+    "MinimumCostSkeletonDesign",
     "MissingDataBudgetExceeded",
     "MissingDataSupportError",
     "MissingnessGraph",
@@ -507,6 +520,7 @@ __all__ = [
     "NonMaximalityWitness",
     "PAGDomainError",
     "PAGIdentificationResult",
+    "PCStableSkeleton",
     "PDAG",
     "PDAGDomainError",
     "PathSpecificEffectResult",
@@ -604,12 +618,15 @@ __all__ = [
     "enumerate_tian_constraints",
     "exclusion_rule_applies",
     "find_adjustment_set",
+    "find_ancestral_instrument",
     "find_conditional_adjustment_set",
     "find_ctfidu_source",
     "find_consistent_dag_extension",
+    "find_dag_independence_map_violation",
     "find_directed_edge_visibility_witness",
     "find_frontdoor_adjustment_set",
     "find_minimum_cost_intervention",
+    "find_minimum_cost_skeleton_design",
     "find_minimum_cost_proxy_adjustment",
     "find_fixing_sequence",
     "find_colluding_path",
@@ -655,6 +672,7 @@ __all__ = [
     "intrinsic_set_is_valid",
     "intrinsic_sets",
     "iter_adjustment_sets",
+    "iter_dag_extensions",
     "iter_m_separators",
     "iter_selection_adjustment_pairs",
     "joint_ida_parent_counts",
@@ -671,8 +689,10 @@ __all__ = [
     "mag_markov_equivalent",
     "maximal_ancestral_extension",
     "meek_closure",
+    "minimum_cpdag_intervention_targets",
     "nabi_full_law",
     "orient_fci_skeleton",
+    "pc_stable_skeleton",
     "probability_expression_to_tex",
     "prune_dag_adjustment_set",
     "psi_markov_equivalent",
@@ -681,15 +701,19 @@ __all__ = [
     "recover_causal_effect_with_external_data",
     "recover_conditional_distribution",
     "recover_selection_odds_ratio",
+    "restrict_cpdag",
     "runge_o_set",
     "runge_optimal_adjustment",
     "sample_cpdag_dag",
     "selection_adjustment_pair_is_valid",
     "sequential_adjustment_is_valid",
+    "sigma_separated",
+    "sigma_separated_sets",
     "simplify_identification_formula",
     "smucler_adjustment_set",
     "swig_template",
     "tian_adjustment_to_uca",
+    "tiered_mpdag",
     "trek_separated",
     "unseparated_skeleton_edges",
     "value_expression_to_tex",

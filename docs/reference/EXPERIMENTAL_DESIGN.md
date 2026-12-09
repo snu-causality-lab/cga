@@ -89,6 +89,37 @@ assert unseparated_skeleton_edges(skeleton, targets=design[:1]) == (
 Open Causal Science proves the skeleton criterion and checks the two
 designs in Figure 1 in Lean. [Lean companion](https://github.com/snu-causality-lab/open-causal-science/blob/51af06a9f7e0691cbfcc7e9fee8f81c0be8d6f29/docs/papers/kocaoglu-et-al-2017-cost-optimal-graph-learning.md)
 
+## Designing fixed interventions on a CPDAG
+
+`minimum_cpdag_intervention_targets(graph)` takes an observational `CPDAG`
+and returns a tuple of perfect intervention target sets fixed in advance.
+It colors the undirected components using a perfect elimination order and
+assigns each vertex a binary code for its color. Each experiment targets
+the vertices with a one in the corresponding position. The number of
+experiments is $\lceil\log_2\omega\rceil$, where $\omega$ is the largest clique
+of unresolved edges, with zero returned targets when all edges are oriented.
+Figure 4 has a four-clique and requires two experiments. The implementation
+uses colors starting at zero, which fits the two bits at this boundary.
+[Hauser and Bühlmann, Corollary 2 and Figure 4](https://arxiv.org/pdf/1205.4174v3#page=7) ·
+[OCS companion](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/hauser-buhlmann-2014-active-learning.md)
+
+## Designing minimum-cost interventions on a chordal skeleton
+
+`find_minimum_cost_skeleton_design(graph, costs=...)` takes an undirected,
+chordal `EndpointMarkedGraph`. It returns a `MinimumCostSkeletonDesign` with
+the target sets and their exact additive cost. The experiments can be fixed
+in advance and their number is unrestricted. Vertex costs are nonnegative
+integers or `Fraction` values and default to one.
+
+The complement of a maximum-weight independent set is a minimum-weight
+vertex cover. The implementation finds the independent set by dynamic
+programming over the elimination forest, then uses each color class of
+the cover as a target. On a three-vertex path, intervening on both endpoints
+in one experiment is optimal when the middle vertex costs more than the
+two endpoints combined.
+[Kocaoglu, Dimakis and Vishwanath, Theorem 2](https://proceedings.mlr.press/v70/kocaoglu17a/kocaoglu17a.pdf#page=5) ·
+[OCS cost reduction](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/kocaoglu-et-al-2017-cost-optimal-graph-learning.md)
+
 ## Designing a proxy experiment for adjustment
 
 `find_minimum_cost_proxy_adjustment(graph, interventions, outcomes, costs=..., allowed=..., max_states=100_000)`

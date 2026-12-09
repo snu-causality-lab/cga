@@ -1,5 +1,36 @@
 # Graph operations
 
+## Restrict a CPDAG to a possibly ancestral set
+
+`restrict_cpdag(graph, retained)` retains the given vertices and the edges
+between them. The retained set must contain every possible parent of
+each of its vertices. A crossing reversible edge or a compelled arrow into
+the set raises `PDAGDomainError`. Any retained set passing the check yields
+the same CPDAG as restricting any represented DAG and then computing its
+observational essential graph.
+
+```python
+from causal_graph_algorithms import CPDAG, EndpointMarkedGraph, restrict_cpdag
+
+graph = CPDAG.from_graph(EndpointMarkedGraph.from_text("X --> M; Z --> M; M --> D"))
+restricted = restrict_cpdag(graph, ("X", "Z", "M"))
+assert "D" not in restricted.topology.nodes
+```
+
+[Schubert, Claassen and Magliacane, Lemma 3.1](https://proceedings.mlr.press/v258/schubert25a.html) ·
+[OCS companion](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/schubert-claassen-magliacane-2025-snap.md)
+
+## Compare the Lean graph replays
+
+Give `tests/compare_lean_graph_operations.py` the Open Causal Science
+`replay/fixtures` directory containing `nandy-independence-map.json`,
+`ancestral-instrument.json` and `sigma-separation.json`. The comparison
+checks the public CGA results against the Lean verdicts.
+
+```sh
+python tests/compare_lean_graph_operations.py /path/to/open-causal-science/replay/fixtures
+```
+
 ## Latent projection, ancestral marginalization and selection
 
 `latent_projection(graph, retained)` accepts a `DAG` or an
