@@ -1,4 +1,4 @@
-"""Compare CGA graph operations with three Open Causal Science replay exports."""
+"""Compare CGA graph operations with Open Causal Science replay exports."""
 
 import argparse
 import json
@@ -6,11 +6,18 @@ from pathlib import Path
 
 from causal_graph_algorithms import (
     AcyclicDirectedBidirectedGraph,
+    ChainGraph,
     DAG,
     DirectedBidirectedGraph,
+    EndpointMarkedGraph,
+    Mark,
+    amp_p_separated,
     d_separated,
     find_ancestral_instrument,
     find_dag_independence_map_violation,
+    find_minimal_lwf_separator,
+    lwf_separated,
+    lwf_separator_is_minimal,
     m_separated,
     sigma_separated,
 )
@@ -113,16 +120,47 @@ def compare_sigma_separation(export):
     return count
 
 
+def compare_chain_graphs(export):
+    graphs = {}
+    for case in export["graphs"]:
+        edges = [(a, Mark.TAIL, b, Mark.ARROW) for a, b in case["directed"]]
+        edges.extend((a, Mark.TAIL, b, Mark.TAIL) for a, b in case["undirected"])
+        topology = EndpointMarkedGraph(nodes=case["vertices"], edges=edges)
+        graphs[case["id"]] = ChainGraph.from_graph(topology)
+    count = 0
+    for query in export["separation_queries"]:
+        graph = graphs[query["graph"]]
+        left, right, given = (query[role] for role in ("left", "right", "conditioned"))
+        for name, separate in (("lwf", lwf_separated), ("amp", amp_p_separated)):
+            if separate(graph, left, right, given) != query[f"expected_{name}_separated"]:
+                raise SystemExit(f'{query["graph"]}: {name} separation differs from Lean for {query}')
+            count += 1
+    for query in export["separator_queries"]:
+        graph = graphs[query["graph"]]
+        left, right = query["left"], query["right"]
+        result = find_minimal_lwf_separator(graph, left, right, allowed=query["allowed"])
+        expected = {frozenset(vertices) for vertices in query["expected_minimal_separators"]}
+        if ((result is None and expected) or (result is not None and frozenset(result) not in expected)
+                or any(not lwf_separator_is_minimal(graph, left, right, vertices) for vertices in expected)):
+            raise SystemExit(f'{query["graph"]}: minimal-separator verdict differs from Lean for {query}')
+        count += 1
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fixtures", type=Path, help="Directory containing the OCS JSON exports")
-    fixtures = parser.parse_args().fixtures
-    for filename, compare in (
+    parser.add_argument("--chain-graphs", action="store_true", help="Also check chain-graphs.json")
+    args = parser.parse_args()
+    comparisons = [
         ("nandy-independence-map.json", compare_independence_maps),
         ("ancestral-instrument.json", compare_ancestral_instruments),
         ("sigma-separation.json", compare_sigma_separation),
-    ):
-        count = compare(json.loads((fixtures / filename).read_text()))
+    ]
+    if args.chain_graphs:
+        comparisons.append(("chain-graphs.json", compare_chain_graphs))
+    for filename, compare in comparisons:
+        count = compare(json.loads((args.fixtures / filename).read_text()))
         print(f"{filename}: {count} CGA/Lean comparisons agree")
 
 

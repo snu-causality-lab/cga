@@ -8,6 +8,40 @@ Omit the deterministic observation proxies, which are leaves with the true
 variable and indicator as parents. In an ADMG, represent unobserved common
 causes with bidirected edges.
 
+## Checking m-adjustment sets
+
+`m_adjustment_set_is_valid(graph, treatment, outcome, adjustment)` checks
+Saadati and Tian's graphical Definition 8 on a `MissingnessGraph`. The
+treatment, outcome and adjustment roles contain distinct substantive
+variables. Interpret a response indicator of one as observed. The check
+uses the indicator for each partially observed member of the query and the
+proposed adjustment set. It applies the proper back-door separation and
+the two separations in the treatment-cut graphs.
+
+`iter_m_adjustment_sets(graph, treatment, outcome, allowed=...)` lists all
+sets satisfying Definition 8 within the supplied allowed set. It considers
+subsets of eligible substantive vertices by size. This exact search may take
+exponential time. It includes the empty set in the isolated-indicator
+example where the printed Algorithm 1 produces no output.
+
+```python
+from causal_graph_algorithms import (
+    DAG, DirectedBidirectedGraph, MissingnessGraph, iter_m_adjustment_sets,
+)
+
+dag = DAG.from_graph(DirectedBidirectedGraph(
+    nodes=("X", "M", "Y", "R"),
+    directed=(("X", "M"), ("M", "Y")),
+))
+graph = MissingnessGraph(dag, {"M": "R"})
+assert list(iter_m_adjustment_sets(graph, "X", "Y")) == [()]
+```
+
+These operations concern the graphical criterion. Evaluating a recovery
+formula requires the observed data distribution and support for its cells.
+[Saadati and Tian, Definition 8](https://faculty.sites.iastate.edu/jtian/files/inline-files/ecml-19-cmr.pdf#page=10) ·
+[OCS counterexample and proof scope](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/saadati-tian-2019-m-adjustment.md)
+
 ## Recovering the target joint
 
 `mohan_joint_recovery_factors(model)` implements the graphical criterion

@@ -12,9 +12,11 @@ from .adjustment import (
 )
 from .admg_markov import ADMGHeadTail, admg_head_tail_partition, admg_ordered_local_ci
 from .admg_projection import admg_to_mag
+from .amp_separation import amp_p_separated, amp_p_separated_sets
 from .ancestral import AncestralGraph
 from .ancestral_iv import AncestralInstrument, AncestralInstrumentDomainError, find_ancestral_instrument
 from .ancestral_transform import ancestral_marginal_condition_transform
+from .chain_graph import ChainGraph, lwf_minimal_complexes, lwf_separated, lwf_separated_sets
 from .chordal import EliminationBag, EliminationForest, chordal_elimination_forest
 from .conditional_adjustment import (
     ConditionalAdjustmentDomainError,
@@ -216,6 +218,7 @@ from .lsas_selection import (
     LSASZeroEffect,
     find_lsas_adjustment,
 )
+from .lwf_separators import find_minimal_lwf_separator, lwf_separator_is_minimal
 from .mag_enumeration import enumerate_mags
 from .mag_listing import list_mag_equivalence_class
 from .maximality import (
@@ -237,6 +240,7 @@ from .missing_data_full_law import (
     NabiFullLawResult,
     nabi_full_law,
 )
+from .missingness_adjustment import iter_m_adjustment_sets, m_adjustment_set_is_valid
 from .missingness import (
     MissingnessGraph,
     MohanResponseFactor,
@@ -421,6 +425,7 @@ __all__ = [
     "CTFIDUSource",
     "CachedCIOracle",
     "CausalPAG",
+    "ChainGraph",
     "ClosedPAG",
     "ConditionalAdjustmentDomainError",
     "ConditionalAdjustmentGraph",
@@ -590,6 +595,8 @@ __all__ = [
     "admg_head_tail_partition",
     "admg_ordered_local_ci",
     "admg_to_mag",
+    "amp_p_separated",
+    "amp_p_separated_sets",
     "ancestral_marginal_condition_transform",
     "ancestral_multi_world_network",
     "chordal_elimination_forest",
@@ -634,6 +641,7 @@ __all__ = [
     "find_m_separator",
     "find_mag_directed_edge_visibility_witness",
     "find_minimal_adjustment_set",
+    "find_minimal_lwf_separator",
     "find_minimal_m_separator",
     "find_minimal_sequential_adjustment",
     "find_minimum_cost_adjustment_set",
@@ -674,12 +682,18 @@ __all__ = [
     "iter_adjustment_sets",
     "iter_dag_extensions",
     "iter_m_separators",
+    "iter_m_adjustment_sets",
     "iter_selection_adjustment_pairs",
     "joint_ida_parent_counts",
     "joint_ida_parent_sets",
     "latent_projection",
+    "lwf_minimal_complexes",
+    "lwf_separated",
+    "lwf_separated_sets",
+    "lwf_separator_is_minimal",
     "list_mag_equivalence_class",
     "m_separated",
+    "m_adjustment_set_is_valid",
     "missing_data_full_law_obstructions",
     "mohan_binary_independence_interval",
     "mohan_direct_test_witnesses",
