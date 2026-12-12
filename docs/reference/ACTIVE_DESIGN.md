@@ -2,6 +2,8 @@
 
 Start from a validated observational `CPDAG` for a fully observed DAG. The perfect-intervention search uses known targets and ideal feedback giving the direction of every edge with exactly one endpoint targeted. Supply the feedback from your experiment or simulator. The graph algorithms use its directions directly.
 
+For experiments aimed at identifying an effect, comparisons across measured subsets, and selection or cyclic graphs, see [graph algorithms for intervention design](INTERVENTION_ALGORITHMS.md).
+
 ## Choose and apply the next perfect experiment
 
 `PerfectInterventionState.from_cpdag(graph, max_dags=100_000)` enumerates the observational class. A state keeps its `dag_count` and `essential_graph`. `partition(targets)` returns each possible joint outcome, its DAG count and the corresponding essential graph. `observe(targets, cut_orientations)` forms a new state and raises `GraphValidationError` for incompatible feedback. `max_dags` bounds the initial enumeration and raises `SearchBudgetExceeded` when exceeded.

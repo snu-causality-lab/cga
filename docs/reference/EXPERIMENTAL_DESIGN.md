@@ -1,6 +1,7 @@
 # Experimental design
 
 To choose experiments as cut orientations become available, see [active causal discovery](ACTIVE_DESIGN.md).
+For effect identification across multiple districts or experiments that measure different variables, see [graph algorithms for intervention design](INTERVENTION_ALGORITHMS.md).
 
 ## A minimum-cost intervention for one district
 

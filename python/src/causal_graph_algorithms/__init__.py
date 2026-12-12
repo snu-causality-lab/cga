@@ -459,6 +459,76 @@ from .weighted_active_design import (
     weighted_atomic_intervention_search,
     worst_case_atomic_verification_cost,
 )
+from .assignment_and_approximate_design import (
+    ApproximateSeparatingDesign,
+    InterventionAssignmentRequirement,
+    assignment_covering_intervention_design,
+    find_minimum_cost_approximate_separating_design,
+    uncovered_intervention_assignments,
+)
+from .causal_bandit_targets import (
+    InterventionalBorder,
+    interventional_border,
+    possibly_optimal_intervention_sets,
+)
+from .effect_experiment_design import (
+    MinimumCostEffectDesign,
+    find_minimum_cost_effect_design,
+)
+from .general_intervention_equivalence import (
+    general_intervention_markov_equivalent,
+)
+from .graph_learning_tools import (
+    InterventionalAncestryCoarsening,
+    ParentAdjustmentFailure,
+    ParentAdjustmentIdentificationDistance,
+    covered_edge_reversal_path,
+    find_incremental_dag_extension,
+    ida_parent_sets_with_knowledge,
+    interventional_ancestry_coarsening,
+    parent_adjustment_identification_distance,
+)
+from .hard_intervention_compatibility import (
+    HardInterventionRegimeMismatch,
+    find_hard_intervention_regime_mismatches,
+    hard_intervention_marginal_mag,
+)
+from .intervention_cut_configurations import (
+    InterventionCutConfiguration,
+    enumerate_intervention_cut_configurations,
+)
+from .intervention_stability import (
+    InterventionStability,
+    intervention_stability,
+)
+from .joint_causal_inference import (
+    ContextTargetReadout,
+    jci123_context_skeleton,
+    jci123_direct_targets,
+)
+from .matching_intervention import (
+    MatchingInterventionOutcome,
+    MatchingInterventionState,
+)
+from .response_only_adjustment import (
+    ResponseAdjustmentOption,
+    possible_response_adjustments,
+    response_adjustment_for_mag,
+)
+from .response_only_dag import (
+    ResponseOnlyDAGGroup,
+    group_response_only_dag_extensions,
+    minimal_parental_backdoor_set,
+)
+from .selection_intervention_twin import (
+    InterventionalTwinGraph,
+    interventional_twin_graph,
+    project_interventional_twin_graph,
+)
+from .ut_igsp import (
+    infer_intervention_targets,
+    intervention_covered_edges,
+)
 
 __all__ = [
     "ADMGHeadTail",
@@ -842,4 +912,46 @@ __all__ = [
     "update_tree_root_candidates",
     "weighted_atomic_intervention_search",
     "worst_case_atomic_verification_cost",
+    "ApproximateSeparatingDesign",
+    "InterventionAssignmentRequirement",
+    "assignment_covering_intervention_design",
+    "find_minimum_cost_approximate_separating_design",
+    "uncovered_intervention_assignments",
+    "InterventionalBorder",
+    "interventional_border",
+    "possibly_optimal_intervention_sets",
+    "MinimumCostEffectDesign",
+    "find_minimum_cost_effect_design",
+    "general_intervention_markov_equivalent",
+    "InterventionalAncestryCoarsening",
+    "ParentAdjustmentFailure",
+    "ParentAdjustmentIdentificationDistance",
+    "covered_edge_reversal_path",
+    "find_incremental_dag_extension",
+    "ida_parent_sets_with_knowledge",
+    "interventional_ancestry_coarsening",
+    "parent_adjustment_identification_distance",
+    "HardInterventionRegimeMismatch",
+    "find_hard_intervention_regime_mismatches",
+    "hard_intervention_marginal_mag",
+    "InterventionCutConfiguration",
+    "enumerate_intervention_cut_configurations",
+    "InterventionStability",
+    "intervention_stability",
+    "ContextTargetReadout",
+    "jci123_context_skeleton",
+    "jci123_direct_targets",
+    "MatchingInterventionOutcome",
+    "MatchingInterventionState",
+    "ResponseAdjustmentOption",
+    "possible_response_adjustments",
+    "response_adjustment_for_mag",
+    "ResponseOnlyDAGGroup",
+    "group_response_only_dag_extensions",
+    "minimal_parental_backdoor_set",
+    "InterventionalTwinGraph",
+    "interventional_twin_graph",
+    "project_interventional_twin_graph",
+    "infer_intervention_targets",
+    "intervention_covered_edges",
 ]
