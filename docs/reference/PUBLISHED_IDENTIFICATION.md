@@ -179,6 +179,32 @@ OCS checks Example 3 and proves the quotient step under stated kernel and
 support premises.
 [Representative districts](https://github.com/snu-causality-lab/open-causal-science/blob/63e4c1d35786a5fd9496931bf796dfdec035c19d/docs/papers/jaber-zhang-bareinboim-2019-idp.md) · [R-86 proof companion](https://github.com/snu-causality-lab/open-causal-science/blob/63e4c1d35786a5fd9496931bf796dfdec035c19d/docs/papers/jaber-et-al-2022-marginal-idp.md#proposition-2s-bucket-quotient)
 
+### Conditional effects in a PAG
+
+`identify_pag_conditional_effect` accepts a no-selection `CausalPAG` and three disjoint sets. CIDP moves treatment or evidence vertices together by circle bucket. Each Rule 2 test uses the original graph's visibility, cuts arrowheads into the other interventions, and deletes visible outgoing edges or changes invisible outgoing edges to bidirected ones at the moved vertices. When all definite-status connecting paths are blocked, it records the exchange. It then applies IDP to the reduced joint and normalizes over the outcomes on the query support. [Jaber et al., Definitions 2–3, Theorem 1 and Algorithm 2](https://causalai.net/r86.pdf#page=8)
+
+```python
+from causal_graph_algorithms import (
+    CausalPAG, EndpointMarkedGraph, IdentifiedConditionalPAGEffect,
+    MaximalAncestralGraph, identify_pag_conditional_effect,
+)
+
+# A directed representative of the PAG in R-86 Figure 5(a).
+seed = EndpointMarkedGraph.from_text(
+    "A -> B; B -> E; B -> F; C -> E; F -> E; G -> E; G -> F; B -> Y; E -> Y; F -> Y"
+)
+pag = CausalPAG.from_mag(MaximalAncestralGraph.from_graph(seed))
+result = identify_pag_conditional_effect(pag, outcomes="Y", interventions=("A", "F"), conditioned_on=("B", "E"))
+assert isinstance(result, IdentifiedConditionalPAGEffect)
+assert [(step.variables, step.direction) for step in result.exchanges] == [
+    (("A",), "action_to_observation"), (("E",), "observation_to_action"),
+]
+```
+
+On Figure 5 the regression evaluates the resulting formula on an exact finite SCM and compares it with the original conditional effect and the paper's simplified `P(Y | B, E, F)`. The explanatory prose attributes the final failed bucket test to a bidirected `B–E` edge. The test uses the invisible `B → Y`, which becomes `B ↔ Y` under the lower manipulation. [R-86, Example 4](https://causalai.net/r86.pdf#page=9) · [Regression](../../tests/python/test_pag_conditional_identification.py)
+
+`UnresolvedConditionalPAGEffect` records the first blocked action exchange, with its path, or the terminal marginal IDP failure. Those results describe where the algorithm stopped. OCS checks particular reduced-joint witnesses and records open steps in the general argument that uses R-86 Theorem 5. With empty evidence, the function uses marginal IDP directly. `max_path_extensions` bounds the simple-path search across Rule 2 tests. Exceeding it raises `SearchBudgetExceeded`. [OCS, Appendix E review](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/jaber-et-al-2022-marginal-idp.md#appendix-e-and-exact-reduced-joints)
+
 ## Conditional ADMGs and Tian adjustment
 
 `CADMG` stores random and fixed vertices. `fixable_vertices`,

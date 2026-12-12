@@ -39,6 +39,16 @@ def pc_stable_skeleton(
     eligible. A nonnegative limit includes that size and returns the
     resulting partial skeleton.
     """
+    return _pc_stable_skeleton(nodes, oracle, max_conditioning_size=max_conditioning_size)
+
+
+def _pc_stable_skeleton(
+    nodes: Iterable[str],
+    oracle: CIOracle,
+    *,
+    max_conditioning_size: int | None,
+    forbidden_conditioning_by_pair: Mapping[frozenset[str], frozenset[str]] | None = None,
+) -> PCStableSkeleton:
     if isinstance(nodes, (str, bytes, set, frozenset)):
         raise CIDomainError("nodes must be an ordered iterable of labels")
     try:
@@ -69,7 +79,13 @@ def pc_stable_skeleton(
             for right in neighbors:
                 if right not in adjacent[left]:
                     continue
-                candidates = (v for v in neighbors if v != right)
+                pair = frozenset((left, right))
+                forbidden = (
+                    forbidden_conditioning_by_pair.get(pair, frozenset())
+                    if forbidden_conditioning_by_pair is not None
+                    else frozenset()
+                )
+                candidates = (v for v in neighbors if v != right and v not in forbidden)
                 for given in combinations(candidates, size):
                     answer = oracle(CIStatement(left, right, given))
                     if type(answer) is not bool:
@@ -77,7 +93,7 @@ def pc_stable_skeleton(
                     if answer:
                         adjacent[left].remove(right)
                         adjacent[right].remove(left)
-                        separating_sets[frozenset((left, right))] = given
+                        separating_sets[pair] = given
                         break
         size += 1
 

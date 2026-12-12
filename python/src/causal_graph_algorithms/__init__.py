@@ -30,6 +30,16 @@ from .admg_markov import ADMGHeadTail, admg_head_tail_partition, admg_ordered_lo
 from .admg_projection import admg_to_mag
 from .amp_separation import amp_p_separated, amp_p_separated_sets
 from .ancestral import AncestralGraph
+from .ancestral_expert_feedback import (
+    AncestralExpertDomainError,
+    AncestralExpertFeedback,
+    AncestralExpertQuery,
+    AncestralRelation,
+    ancestral_relation_posterior,
+    pool_ancestral_relation_probabilities,
+    rank_ancestral_expert_queries,
+    update_ancestral_graph_weights,
+)
 from .ancestral_iv import AncestralInstrument, AncestralInstrumentDomainError, find_ancestral_instrument
 from .ancestral_transform import ancestral_marginal_condition_transform
 from .bounded_intervention_design import (
@@ -302,13 +312,22 @@ from .path_specific_effect import (
     PathSpecificEffectResult,
     identify_path_specific_effect,
 )
+from .pag_conditional_identification import (
+    IdentifiedConditionalPAGEffect,
+    PAGConditionalIdentificationResult,
+    PAGRuleTwoExchange,
+    UnresolvedConditionalPAGEffect,
+    identify_pag_conditional_effect,
+)
 from .pag_identification import (
     IdentifiedPAGEffect,
     NonIdentifiedPAGEffect,
     PAGIdentificationResult,
     identify_pag_causal_effect,
 )
+from .anchor_fci import AnchorFCIGraphStage, AnchorFCITripleVote, anchor_fci_graph_stage
 from .pc_stable import PCStableSkeleton, pc_stable_skeleton
+from .dcfci import DCFciScore, rank_dc_fci_candidates, score_dc_fci_pag
 from .pdag import (
     CPDAG,
     MPDAG,
@@ -608,6 +627,13 @@ from .cluster_dag import (
     identify_cluster_causal_effect,
     project_cluster_dag,
 )
+from .cyclic_cluster_dag import (
+    CyclicClusterDAG,
+    check_cyclic_cluster_do_rule,
+    cyclic_cluster_d_separated,
+    cyclic_cluster_dag_is_compatible,
+    project_cyclic_cluster_dag,
+)
 from .cluster_lccloc import (
     LCCLOCArcKind,
     LCCLOCIndependenceArc,
@@ -625,6 +651,17 @@ __all__ = [
     "AdjustmentSet",
     "AncestralDomainError",
     "AncestralGraph",
+    "AncestralExpertDomainError",
+    "AncestralExpertFeedback",
+    "AncestralExpertQuery",
+    "AncestralRelation",
+    "ancestral_relation_posterior",
+    "pool_ancestral_relation_probabilities",
+    "rank_ancestral_expert_queries",
+    "update_ancestral_graph_weights",
+    "DCFciScore",
+    "rank_dc_fci_candidates",
+    "score_dc_fci_pag",
     "AncestralInstrument",
     "AncestralInstrumentDomainError",
     "AncestralMultiWorldNetwork",
@@ -742,6 +779,10 @@ __all__ = [
     "NonMaximalityWitness",
     "PAGDomainError",
     "PAGIdentificationResult",
+    "IdentifiedConditionalPAGEffect",
+    "PAGConditionalIdentificationResult",
+    "PAGRuleTwoExchange",
+    "UnresolvedConditionalPAGEffect",
     "PCStableSkeleton",
     "PDAG",
     "PDAGDomainError",
@@ -892,6 +933,7 @@ __all__ = [
     "identify_generalized_causal_effect",
     "identify_mpdag_causal_effect",
     "identify_pag_causal_effect",
+    "identify_pag_conditional_effect",
     "identify_path_specific_effect",
     "induced_subgraph",
     "intrinsic_set_is_valid",
@@ -924,6 +966,9 @@ __all__ = [
     "nabi_full_law",
     "orient_fci_skeleton",
     "pc_stable_skeleton",
+    "AnchorFCIGraphStage",
+    "AnchorFCITripleVote",
+    "anchor_fci_graph_stage",
     "probability_expression_to_tex",
     "prune_dag_adjustment_set",
     "psi_markov_equivalent",
@@ -1092,6 +1137,11 @@ __all__ = [
     "cluster_m_separated",
     "identify_cluster_causal_effect",
     "project_cluster_dag",
+    "CyclicClusterDAG",
+    "check_cyclic_cluster_do_rule",
+    "cyclic_cluster_d_separated",
+    "cyclic_cluster_dag_is_compatible",
+    "project_cyclic_cluster_dag",
     "LCCLOCArcKind",
     "LCCLOCIndependenceArc",
     "LCCLOCResult",

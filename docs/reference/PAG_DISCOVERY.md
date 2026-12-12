@@ -1,0 +1,57 @@
+# Anchor constraints, candidate scores, and expert feedback
+
+## Select anchors and seed nonancestry marks
+
+`anchor_fci_graph_stage` takes an ordered variable list, a Boolean CI oracle, and disjoint anchor candidates and targets covering the list. Use the no-selection setting and supply background knowledge that no target is an ancestor of an anchor candidate. Pass `(anchor, target)` pairs from an external association screen, or let the function use marginal dependence from the oracle. The function uses a preliminary PC-stable skeleton and majority votes over distinct separating sets to select the associated candidates that participate in at least one unambiguous triple. [Ribeiro et al., 2024, §2.4.2 and Figure 1](https://doi.org/10.3389/fgene.2024.1436947) · [Colombo and Maathuis, §4.2](https://www.jmlr.org/papers/v15/colombo14a.html)
+
+It reruns adjacency search on the targets and retained anchors. Conditioning pools for retained-anchor pairs contain only anchors. The result gives both skeletons, the screening votes, and an `EndpointMarkedGraph` with an arrowhead at the target on each surviving cross-group adjacency. The paper reverses the group numbers in the sentence describing that mark. Its nonancestry premise, edge-type list, and Figure 1 specify the target endpoint. The returned graph contains the seeded marks before the subsequent RFCI phases. [Regression](../../tests/python/test_anchor_fci.py) · [Authors' R implementation](https://github.com/adele/anchorFCI)
+
+```python
+from causal_graph_algorithms import DAG, Mark, SeparationCIOracle, anchor_fci_graph_stage
+
+micro = DAG.from_text("G -> X -> Y")
+stage = anchor_fci_graph_stage(
+    ("G", "X", "Y"), SeparationCIOracle(micro), anchor_candidates="G", targets=("X", "Y"),
+)
+assert stage.anchors == ("G",)
+assert stage.graph.edge("G", "X") == (Mark.CIRCLE, Mark.ARROW)
+```
+
+## Score and rank supplied dcFCI candidates
+
+`score_dc_fci_pag` accepts a `ClosedPAG` or a representative `MaximalAncestralGraph`. Supply the posterior probability of each conditional independence hypothesis given the data, keyed by pairwise `CIStatement`s. The score takes each probability for separation implied by the graph and its complement for connection. The result gives the Fréchet lower and upper bounds for their conjunction. `.point` is available when the bounds coincide. The full score uses all conditioning sizes by default. `max_conditioning_size` limits the scope of the conjunction. [Ribeiro and Heider, IEEE TPAMI 2026, Definition 2](https://doi.org/10.1109/TPAMI.2026.3694088) · [Authors' R implementation](https://github.com/adele/dcFCI)
+
+`rank_dc_fci_candidates` keeps the pairwise relations on which the supplied candidates disagree, within the supplied evidence pool or `relevant_statements`. It ranks by the upper bound and retains the intervals, which can overlap. The function uses the supplied marginal probabilities. Interpreting them as probabilities conditioned on common hypotheses requires the paper's certainty premise or supplying evidence already conditioned on those hypotheses. The Figure 2(c) regression recomputes `0.414` from the displayed marginals `0.612` and `0.802`. The accepted manuscript displays `0.413`. [Accepted manuscript, §IV-B and Figure 2](https://www.researchgate.net/publication/404992781_dcFCI_Robust_Causal_Discovery_Under_Latent_Confounding_Unfaithfulness_and_Mixed_Data) · [Figure regressions](../../tests/python/test_dcfci.py)
+
+```python
+from math import isclose
+
+from causal_graph_algorithms import CIStatement, MaximalAncestralGraph, rank_dc_fci_candidates
+
+connected = MaximalAncestralGraph.from_text("A -> B")
+separate = MaximalAncestralGraph.from_text("A; B")
+ranking = rank_dc_fci_candidates(
+    {"connected": connected, "separate": separate}, {CIStatement("A", "B"): 0.8},
+)
+assert [label for label, _ in ranking] == ["separate", "connected"]
+assert isclose(ranking[0][1].upper, 0.8)
+```
+
+## Update ancestral graph candidates from expert answers
+
+An `AncestralExpertFeedback` report gives an ordered pair, one of four edge states, and a fixed accuracy. Given the true relation, each of the three incorrect responses has probability `(1 - accuracy) / 3`. `ancestral_relation_posterior` updates a pair prior, and `update_ancestral_graph_weights` uses the same likelihood to reweight a supplied finite graph prior under conditionally independent reports. `pool_ancestral_relation_probabilities` performs the paper's local logarithmic pool on a caller-supplied policy support. [da Silva et al., Information Sciences 2026](https://doi.org/10.1016/j.ins.2026.123816) · [Published version, §§4.1–4.2](https://aaltodoc.aalto.fi/server/api/core/bitstreams/53bb2a2b-053e-4f2c-90c8-7bcd5d442049/content#page=11) · [Authors' AGFN package](https://github.com/ML-FGV/agfn)
+
+`rank_ancestral_expert_queries` orders eligible pairs by increasing expected posterior relation entropy. For the paper's fixed-accuracy objective it averages over the original pair prior, and uses previous reports on that pair in the posterior. A pair already known with certainty can rank first. Restrict `pairs` to the questions you want to consider. An update of zero total likelihood raises `AncestralExpertDomainError`. [Definition 4.2 and Algorithm 2](https://aaltodoc.aalto.fi/server/api/core/bitstreams/53bb2a2b-053e-4f2c-90c8-7bcd5d442049/content#page=13) · [Finite graph regressions](../../tests/python/test_ancestral_expert_feedback.py)
+
+```python
+from math import isclose
+
+from causal_graph_algorithms import (
+    AncestralExpertFeedback, AncestralGraph, AncestralRelation, update_ancestral_graph_weights,
+)
+
+graphs = tuple(AncestralGraph.from_text(edges) for edges in ("A -> B", "A <- B", "A <-> B", "A; B"))
+feedback = AncestralExpertFeedback(("A", "B"), AncestralRelation.FORWARD, accuracy=0.7)
+posterior = update_ancestral_graph_weights(graphs, (1, 2, 3, 4), (feedback,))
+assert all(isclose(actual, weight / 16) for actual, weight in zip(posterior, (7, 2, 3, 4), strict=True))
+```
