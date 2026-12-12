@@ -593,6 +593,27 @@ from .randomized_cut_design import (
     RandomizedCutDesign,
     randomized_cut_intervention_design,
 )
+from .cluster_cloc import (
+    CLOCOrientationCandidate,
+    CLOCResult,
+    ClusterIndependenceArc,
+    learn_cloc,
+)
+from .cluster_dag import (
+    ClusterDAG,
+    ClusterPartition,
+    cluster_ci_oracle,
+    cluster_dag_is_compatible,
+    cluster_m_separated,
+    identify_cluster_causal_effect,
+    project_cluster_dag,
+)
+from .cluster_lccloc import (
+    LCCLOCArcKind,
+    LCCLOCIndependenceArc,
+    LCCLOCResult,
+    learn_lccloc,
+)
 
 __all__ = [
     "ADMGHeadTail",
@@ -1060,4 +1081,19 @@ __all__ = [
     "propagating_bandit_probabilities",
     "RandomizedCutDesign",
     "randomized_cut_intervention_design",
+    "CLOCOrientationCandidate",
+    "CLOCResult",
+    "ClusterIndependenceArc",
+    "learn_cloc",
+    "ClusterDAG",
+    "ClusterPartition",
+    "cluster_ci_oracle",
+    "cluster_dag_is_compatible",
+    "cluster_m_separated",
+    "identify_cluster_causal_effect",
+    "project_cluster_dag",
+    "LCCLOCArcKind",
+    "LCCLOCIndependenceArc",
+    "LCCLOCResult",
+    "learn_lccloc",
 ]
