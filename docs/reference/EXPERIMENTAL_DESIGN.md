@@ -1,5 +1,7 @@
 # Experimental design
 
+To choose experiments as cut orientations become available, see [active causal discovery](ACTIVE_DESIGN.md).
+
 ## A minimum-cost intervention for one district
 
 `hedge_hull(graph, target)` computes the fixed point in Algorithm 1 of Akbari,

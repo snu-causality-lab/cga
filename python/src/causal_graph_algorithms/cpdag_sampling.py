@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from math import factorial, prod
 from random import Random, SystemRandom
 
-from .chordal import chordal_elimination_forest
+from .chordal import _maximal_clique_tree
 from .directed_bidirected import DAG, DirectedBidirectedGraph
 from .endpoint_marked import EndpointMarkedGraph, Mark
 from .pdag import CPDAG, PDAGDomainError
@@ -98,23 +98,11 @@ class _CliquePicking:
                 if self.position[v] < self.position[w]
             ),
         )
-        bags = tuple(dict.fromkeys(
-            frozenset(bag.members) for bag in chordal_elimination_forest(induced).bags
-        ))
-        maximal = tuple(bag for bag in bags if not any(bag < other for other in bags))
-
-        # A maximum-intersection spanning tree is a clique tree. Keep the
-        # separators on each root path for the forbidden-prefix recurrence.
+        maximal, tree = _maximal_clique_tree(induced)
+        # Keep the separators on each root path for the forbidden-prefix recurrence.
         paths: dict[int, tuple[_Vertices, ...]] = {0: ()}
-        links = {i: (0, maximal[0] & maximal[i]) for i in range(1, len(maximal))}
-        while links:
-            index = max(links, key=lambda i: len(links[i][1]))
-            parent, separator = links.pop(index)
-            paths[index] = (*paths[parent], separator)
-            for other, (_, best) in links.items():
-                connection = maximal[index] & maximal[other]
-                if len(connection) > len(best):
-                    links[other] = (index, connection)
+        for index, parent in tree:
+            paths[index] = (*paths[parent], maximal[index] & maximal[parent])
         return tuple(
             _Clique(clique, tuple(dict.fromkeys(s for s in paths[i] if s <= clique)),
                     self._after(vertices, clique))

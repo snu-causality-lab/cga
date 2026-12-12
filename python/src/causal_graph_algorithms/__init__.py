@@ -1,5 +1,21 @@
 """Public API for causal graph algorithms."""
 
+from .active_design import (
+    InterventionOutcome,
+    PerfectInterventionState,
+    SingletonInterventionDesign,
+    SingletonInterventionScore,
+    choose_singleton_intervention,
+    count_interventional_dags,
+    greedy_singleton_design,
+    score_single_interventions,
+)
+from .active_tree import select_tree_root_intervention, update_tree_root_candidates
+from .adaptive_intervention import (
+    balanced_clique_separator,
+    choose_clique_separator_interventions,
+    choose_r_adaptive_interventions,
+)
 from .adjustment import (
     AdjustmentDomainError,
     AdjustmentGraph,
@@ -16,6 +32,14 @@ from .amp_separation import amp_p_separated, amp_p_separated_sets
 from .ancestral import AncestralGraph
 from .ancestral_iv import AncestralInstrument, AncestralInstrumentDomainError, find_ancestral_instrument
 from .ancestral_transform import ancestral_marginal_condition_transform
+from .bounded_intervention_design import (
+    BoundedChordalSearchResult,
+    bounded_chordal_intervention_search,
+    bounded_chordal_intervention_targets,
+    bounded_separating_system,
+    minimum_ordered_pair_intervention_targets,
+    uncovered_ordered_pairs,
+)
 from .chain_graph import ChainGraph, lwf_minimal_complexes, lwf_separated, lwf_separated_sets
 from .chordal import EliminationBag, EliminationForest, chordal_elimination_forest
 from .conditional_adjustment import (
@@ -115,6 +139,13 @@ from .directed_bidirected import (
     DAG,
     DirectedBidirectedGraph,
 )
+from .directed_clique_policy import (
+    DirectedCliquePolicyResult,
+    PartiallyDirectedCliqueGraph,
+    learn_dag_with_clique_policy,
+    orient_directed_clique_graph,
+)
+from .directed_clique_tree import DirectedCliqueDecomposition, directed_clique_decomposition
 from .effect_on_treated import (
     ETTNonIdentificationWitness,
     EffectOnTreatedResult,
@@ -396,6 +427,37 @@ from .visibility import (
     MAGDirectedEdgeVisibilityWitness,
     find_directed_edge_visibility_witness,
     find_mag_directed_edge_visibility_witness,
+)
+from .intervention_verification import (
+    AtomicVerificationDesign,
+    OffTargetActionCoverage,
+    OffTargetOutcome,
+    OffTargetVerificationCoverage,
+    OffTargetVerificationPolicy,
+    covered_edges,
+    find_minimum_atomic_verifying_set,
+    find_optimal_off_target_verifying_policy,
+    off_target_verification_coverage,
+)
+from .latent_intervention_design import (
+    AdjacentLatentTestBatch,
+    StronglySeparatingDesign,
+    find_strongly_separating_design,
+    p_colliders,
+    plan_adjacent_latent_tests,
+)
+from .multi_target_design import EntropyInterventionDesign, greedy_entropy_intervention_design
+from .meek_separators import (
+    MeekSeparatorResult,
+    MeekSubsetSearchResult,
+    find_meek_separator,
+    search_target_arrows,
+)
+from .weighted_active_design import (
+    WeightedInterventionRun,
+    resolve_dangling_interventions,
+    weighted_atomic_intervention_search,
+    worst_case_atomic_verification_cost,
 )
 
 __all__ = [
@@ -731,4 +793,53 @@ __all__ = [
     "trek_separated",
     "unseparated_skeleton_edges",
     "value_expression_to_tex",
+    "AdjacentLatentTestBatch",
+    "AtomicVerificationDesign",
+    "BoundedChordalSearchResult",
+    "DirectedCliqueDecomposition",
+    "DirectedCliquePolicyResult",
+    "EntropyInterventionDesign",
+    "InterventionOutcome",
+    "MeekSeparatorResult",
+    "MeekSubsetSearchResult",
+    "OffTargetActionCoverage",
+    "OffTargetOutcome",
+    "OffTargetVerificationCoverage",
+    "OffTargetVerificationPolicy",
+    "PartiallyDirectedCliqueGraph",
+    "PerfectInterventionState",
+    "SingletonInterventionDesign",
+    "SingletonInterventionScore",
+    "StronglySeparatingDesign",
+    "WeightedInterventionRun",
+    "balanced_clique_separator",
+    "bounded_chordal_intervention_search",
+    "bounded_chordal_intervention_targets",
+    "bounded_separating_system",
+    "choose_clique_separator_interventions",
+    "choose_r_adaptive_interventions",
+    "choose_singleton_intervention",
+    "count_interventional_dags",
+    "covered_edges",
+    "directed_clique_decomposition",
+    "find_meek_separator",
+    "find_minimum_atomic_verifying_set",
+    "find_optimal_off_target_verifying_policy",
+    "find_strongly_separating_design",
+    "greedy_entropy_intervention_design",
+    "greedy_singleton_design",
+    "learn_dag_with_clique_policy",
+    "minimum_ordered_pair_intervention_targets",
+    "off_target_verification_coverage",
+    "orient_directed_clique_graph",
+    "p_colliders",
+    "plan_adjacent_latent_tests",
+    "resolve_dangling_interventions",
+    "score_single_interventions",
+    "search_target_arrows",
+    "select_tree_root_intervention",
+    "uncovered_ordered_pairs",
+    "update_tree_root_candidates",
+    "weighted_atomic_intervention_search",
+    "worst_case_atomic_verification_cost",
 ]

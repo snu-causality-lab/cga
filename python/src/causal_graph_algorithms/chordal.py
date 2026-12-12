@@ -97,3 +97,27 @@ def chordal_elimination_forest(
             raise GraphValidationError("supplied order is not a perfect elimination order")
         bags.append(EliminationBag(vertex, (vertex, *separator), parent, separator))
     return EliminationForest(elimination, tuple(bags))
+
+
+def _maximal_clique_tree(
+    graph: EndpointMarkedGraph,
+) -> tuple[tuple[frozenset[str], ...], tuple[tuple[int, int], ...]]:
+    bags = tuple(dict.fromkeys(
+        frozenset(bag.members) for bag in chordal_elimination_forest(graph).bags
+    ))
+    cliques = tuple(bag for bag in bags if not any(bag < other for other in bags))
+    if not cliques:
+        return (), ()
+
+    # A maximum-intersection spanning tree satisfies running intersection.
+    tree: list[tuple[int, int]] = []
+    links = {i: (0, len(cliques[0] & cliques[i])) for i in range(1, len(cliques))}
+    while links:
+        child = max(links, key=lambda i: links[i][1])
+        parent, _ = links.pop(child)
+        tree.append((child, parent))
+        for other, (_, best) in links.items():
+            overlap = len(cliques[child] & cliques[other])
+            if overlap > best:
+                links[other] = (child, overlap)
+    return cliques, tuple(tree)
