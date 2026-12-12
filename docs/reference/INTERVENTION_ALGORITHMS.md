@@ -2,6 +2,8 @@
 
 Install the Python package using the [installation instructions](../../README.md#install). The operations below accept causal graphs, declared intervention targets, or explicit oracle feedback. The [quickstart](../QUICKSTART.md) shows how to create CGA graphs. For adaptive search from an observational CPDAG and ideal cut feedback, see [active causal discovery](ACTIVE_DESIGN.md).
 
+For learning skeletons across contexts and recovering direct effects from experimental effects, see [discovery from graph and experiment oracles](EXPERIMENTAL_DISCOVERY.md).
+
 Bounded searches raise `SearchBudgetExceeded` if they cannot finish within their work limit. For design functions that can return `None`, that result means a completed search found no feasible design.
 
 - `max_states` controls `find_minimum_cost_effect_design`, `find_minimum_cost_approximate_separating_design`, `possibly_optimal_intervention_sets`, and `MatchingInterventionState.from_support`.
