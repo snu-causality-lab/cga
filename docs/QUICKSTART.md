@@ -1,9 +1,12 @@
 # Quickstart
 
-How does intervening on `X` change the distribution of `Y`? The examples
-hold the query `P(Y | do(X))` fixed while varying the graph and the available
-distributions. [Install CGA](../README.md#install) from this checkout or its
-matching wheel, then run the blocks in order in one Python session.
+These examples ask how intervening on `X` changes the distribution of `Y`.
+They use the same query `P(Y | do(X))` with different graphs and sources of
+data. [Install CGA](../README.md#install) from this checkout or its matching
+wheel. Start Python by running `python` in the activated environment, then run
+the blocks in order in that session. The examples use graph labels as inputs.
+When CGA returns a formula, evaluating it requires the distributions named in
+that formula.
 
 ## Find an adjustment set
 
@@ -57,9 +60,10 @@ assert (identified.interventions, identified.outcomes) == (("X",), ("Y",))
 print(probability_expression_to_tex(identified.formula))
 ```
 
-`AdjustmentNotFound` reports failure of ordinary adjustment. ID takes the
-graph and query labels and returns the front-door expression. You can evaluate
-it from the observational joint.
+`AdjustmentNotFound` reports failure of ordinary adjustment. The ID
+algorithm for causal identification takes the graph and query labels and
+returns the front-door expression. You can evaluate it from the observational
+joint distribution.
 
 $$
 \sum_m P(m\mid x)\sum_{x'} P(x')P(y\mid x',m).

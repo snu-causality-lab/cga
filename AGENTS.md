@@ -1,7 +1,14 @@
-# Repository Guidelines
+# Contributing to CGA
 
-The [README](README.md) defines the supported operations and provides [test commands](README.md#verification). The Python package is under `python/src/causal_graph_algorithms/`, its tests are under `tests/python/`, and paper fixtures are under `tests/fixtures/papers/`.
+Use the [algorithm guide](docs/CHOOSE_AN_ALGORITHM.md) to find the function for a task and its input and result types. Public Python imports are listed in [`__init__.py`](python/src/causal_graph_algorithms/__init__.py). The [Python tests](tests/python/) and [paper fixtures](tests/fixtures/papers/) show how those functions are exercised. The C library has separate directories for [headers](c/include/cga/), [implementation](c/src/), and [tests](c/tests/).
 
-The C headers are under `c/include/cga/`, implementations are under `c/src/`, and test programs are under `c/tests/`. Use the README's Make command for changes to the C library.
+Add a focused failing test before changing an implementation. For a graph algorithm, compare its result with the mathematical definition on small graphs or with an independent reference implementation. Keep the paper citation and the assumptions behind each expected result with the example.
 
-Add a focused failing regression before changing an implementation. For graph algorithms, compare against an independent definition-level implementation or small-graph enumeration. Preserve source citations and the mathematical interpretation of each checked result.
+From the repository root, use the virtual environment from the [installation steps](README.md#install). This example runs the tests for two figures from an adjustment paper.
+
+```sh
+python -m pip install -e '.[test]'
+python -m pytest tests/python/test_general_adjustment.py -k witte_figure_2
+```
+
+For C changes, start with `make test-c`. The [full test commands](README.md#verification) also compare C and Python results and run sanitizer checks. When changing a comparison with Lean, use the instructions for that example in the [Open Causal Science proof map](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/cga.md).

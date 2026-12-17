@@ -1,63 +1,58 @@
 # Causal Graph Algorithms
 
-Given a causal graph, use CGA to check graphical separation, find covariates to adjust for, derive a symbolic formula for a treatment effect, or estimate it from data for supported designs. CGA implements published methods in Python and provides a C11 library for selected operations.
-
-- [Quickstart](docs/QUICKSTART.md) follows one treatment effect through adjustment and identification with observational and experimental data.
-- [Choose an algorithm](docs/CHOOSE_AN_ALGORITHM.md) matches your query, graph type, and available distributions to a Python function and explains its results.
-- [Notation for causal graphs](https://github.com/snu-causality-lab/open-causal-science/tree/main/docs/notation) maps paper notation and assumptions to CGA contracts and Lean results.
+CGA is a Python library for causal discovery and inference. Use it to check graphical separation, learn graph structure from conditional-independence decisions, find an adjustment set, or derive a formula for a causal effect. It also includes estimators for supported designs and a [C11 library](docs/native.md) for selected graph operations.
 
 ## Install
 
-CGA is in alpha and requires Python 3.11 or later. Clone or download the [source repository](https://github.com/snu-causality-lab/cga) and run the following from the root of your checkout.
+CGA is in alpha. With Python 3.11 or later available as `python3`, run the following in a macOS or Linux shell to try the examples from source.
 
 ```sh
+git clone https://github.com/snu-causality-lab/cga.git
+cd cga
+python3 -m venv .venv
+. .venv/bin/activate
 python -m pip install .
 ```
 
-For a published Python wheel, download the `.whl` from [GitHub Releases](https://github.com/snu-causality-lab/cga/releases) and install it with `python -m pip install path/to/downloaded.whl`. Match the version in the filename to its `v`-prefixed [source tag](https://github.com/snu-causality-lab/cga/tags) for that version's documentation.
-
-[C11 build instructions, example, and API](docs/native.md)
+To install a published version, download its wheel (`.whl`) from [GitHub Releases](https://github.com/snu-causality-lab/cga/releases) and run `python -m pip install path/to/downloaded.whl`. Use the documentation at the corresponding [release tag](https://github.com/snu-causality-lab/cga/tags).
 
 ## Find an adjustment set
 
-Suppose `Z` is a common cause of treatment `X` and outcome `Y`. Ask which covariates to adjust for when estimating the effect of `X` on `Y`.
+Suppose `Z` affects both treatment `X` and outcome `Y`. Run this example in the same shell to find the adjustment set for the effect of `X` on `Y`.
 
-```python
+```sh
+python - <<'PY'
 from causal_graph_algorithms import AdjustmentSet, DAG, find_adjustment_set
 
 graph = DAG.from_text("Z --> X --> Y; Z --> Y")
 result = find_adjustment_set(graph, interventions="X", outcomes="Y")
-
 assert isinstance(result, AdjustmentSet)
-print(result.vertices)  # ('Z',)
+print(result.vertices)
+PY
 ```
 
-In the [front-door example](docs/QUICKSTART.md#identify-the-effect-through-a-mediator), CGA derives a formula for a graph with no ordinary adjustment set.
+The output is `('Z',)`. Continue with the [Quickstart](docs/QUICKSTART.md) to find a formula through a mediator, read a nonidentification result, and use an experimental distribution.
 
 ## Algorithms and references
 
-- [Graph operations](docs/reference/GRAPH_OPERATIONS.md)
-- [Adjustment and separator search](docs/CHOOSE_AN_ALGORITHM.md#match-the-task)
-- [Identification and recovery](docs/reference/PUBLISHED_IDENTIFICATION.md)
-- [Estimation from data](docs/CHOOSE_AN_ALGORITHM.md#estimate-an-effect-from-data)
+- [Choose an algorithm](docs/CHOOSE_AN_ALGORITHM.md) matches your task, graph, and available distributions to a Python function and its result type.
+- Find the graph types and separation queries in [Graph operations](docs/reference/GRAPH_OPERATIONS.md). See [PAG discovery](docs/reference/PAG_DISCOVERY.md) for learning with latent variables and [Intervention design](docs/reference/INTERVENTION_ALGORITHMS.md) for selecting experiments.
+- See [Identification and recovery](docs/reference/PUBLISHED_IDENTIFICATION.md) for symbolic formulas and their assumptions and [Estimation from data](docs/CHOOSE_AN_ALGORITHM.md#estimate-an-effect-from-data) for estimator examples.
+- [Notation across papers](https://github.com/snu-causality-lab/open-causal-science/tree/main/docs/notation) maps paper symbols to CGA inputs. [Open Causal Science](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/cga.md) links CGA functions to Lean theorems and shows how to compare their results on specific examples.
 
 ## Verification
 
-The Python tests include [published examples and regression fixtures](tests/fixtures/papers/). The [Open Causal Science proof map](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/cga.md) identifies the corresponding Lean statements and replays.
-
-Run the Python suite from the matching source checkout.
+To test code in a source checkout, activate its virtual environment and run the following commands from the checkout root.
 
 ```sh
 python -m pip install -e '.[test]'
 python -m pytest
 ```
 
-With Make and a C11 compiler that supports ASan and UBSan, `make test PYTHON=python` runs the Python suite, C contracts, differential checks, and sanitizer checks.
+With the same test dependencies, `make test PYTHON=python` also checks the C library, compares its outputs with reference implementations, and runs AddressSanitizer and UndefinedBehaviorSanitizer checks. This requires Make and a C11 compiler that supports both sanitizers.
 
-The [release guide](docs/RELEASING.md) covers versioning and running the Quickstart from an installed wheel.
-
-Replay the [graph operation fixtures](docs/reference/GRAPH_OPERATIONS.md#compare-the-lean-graph-replays) or follow the OCS instructions for [m-separation examples](https://github.com/snu-causality-lab/open-causal-science/blob/fb92293741a2aac754c07193eb369d995d28745b/docs/cga.md#compare-the-m-separation-examples), [DAG d-separation](https://github.com/snu-causality-lab/open-causal-science/blob/fb92293741a2aac754c07193eb369d995d28745b/docs/cga.md#compare-the-dag-separation-queries), or the [mixed-graph arrival search](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/cga.md#compare-the-mixed-graph-arrival-search).
+[Contributor instructions](AGENTS.md) show how to run a focused test. [Paper fixtures](tests/fixtures/papers/) give concrete inputs and expected results from published examples. To check an installed wheel against its source tag, use the [release instructions](docs/RELEASING.md).
 
 ## License
 
-Causal Graph Algorithms is available under the [MIT License](LICENSE).
+CGA is available under the [MIT License](LICENSE).
