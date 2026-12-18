@@ -97,6 +97,10 @@ deduplicate targets and order them canonically.
 [CTFIDU source selection](reference/CTFIDU_SOURCE.md) uses the supplied regime
 order, and its `source_index` refers to the original sequence.
 
+For heterogeneous source distributions, deterministic mechanisms, systematic
+selection, periodic time graphs, and other graph-based identification
+extensions, see [data fusion and identification](reference/DATA_FUSION.md).
+
 ## Estimate an effect from data
 
 Given valid front-door mediators, use the [plug-in mean estimator](reference/FRONTDOOR_ESTIMATION.md)

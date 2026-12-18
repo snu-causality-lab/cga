@@ -661,7 +661,45 @@ from .cluster_lccloc import (
     learn_lccloc,
 )
 
+from .context_selected_g_formula import context_selected_g_formula
+from .data_fusion import (
+    AncestralSourcePruning,
+    DerivationStep,
+    KernelDerivation,
+    check_kernel_derivation,
+    plan_ancestral_source_pruning,
+)
+from .functional_dependencies import (
+    functional_conditioning_closure,
+    functional_latent_projection,
+    identify_effect_with_hidden_functional_variables,
+)
+from .instrumental_cutsets import (
+    InstrumentalCutsetCheck,
+    check_instrumental_cutset,
+    instrumental_cutset_minor_ratio,
+)
+from .monotone_counterfactual import MonotoneResponseTerm, reduce_monotone_binary_pair
+from .periodic_causal_graph import periodic_admg_segment
+from .stochastic_interventions import stochastic_rule_two_checks
+
 __all__ = [
+    "AncestralSourcePruning",
+    "DerivationStep",
+    "InstrumentalCutsetCheck",
+    "KernelDerivation",
+    "MonotoneResponseTerm",
+    "check_instrumental_cutset",
+    "check_kernel_derivation",
+    "context_selected_g_formula",
+    "functional_conditioning_closure",
+    "functional_latent_projection",
+    "identify_effect_with_hidden_functional_variables",
+    "instrumental_cutset_minor_ratio",
+    "periodic_admg_segment",
+    "plan_ancestral_source_pruning",
+    "reduce_monotone_binary_pair",
+    "stochastic_rule_two_checks",
     "ADMGHeadTail",
     "AcyclicDirectedBidirectedGraph",
     "AdjustmentDomainError",
