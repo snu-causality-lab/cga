@@ -95,7 +95,7 @@ class _PAGState:
         return self.separators[frozenset((left, right))]
 
     def apply(
-        self, rule: int, conclusions: list[_Conclusion]
+        self, rule: int | str, conclusions: list[_Conclusion]
     ) -> bool:
         desired: dict[tuple[str, str], Mark] = {}
         for at, other, wanted in conclusions:
@@ -564,6 +564,13 @@ def _orient(
     rules: Iterable[tuple[int, Callable[[_PAGState], list[_Conclusion]]]],
 ) -> EndpointMarkedGraph:
     state.apply(0, _r0(state))
+    return _saturate(state, rules)
+
+
+def _saturate(
+    state: _PAGState,
+    rules: Iterable[tuple[int, Callable[[_PAGState], list[_Conclusion]]]],
+) -> EndpointMarkedGraph:
     ordered_rules = tuple(rules)
     for _ in range(len(state.marks) + 1):
         changed = False
