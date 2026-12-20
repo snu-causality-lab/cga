@@ -129,7 +129,7 @@ def test_r18_rejects_a_chord_and_checks_circle_on_unbridged_body() -> None:
     from causal_graph_algorithms.mag_background_knowledge import _r18
     from causal_graph_algorithms.pag import _PAGState
 
-    nodes = ("A", "B", "D", "T1", "T2", "F")
+    nodes = ("A", "B", "D", "T1", "T2", "F1", "F2")
     base = (("A", O, "B", H), ("B", H, "D", H), ("D", O, "T1", O), ("D", O, "T2", O),
             ("T1", T, "A", H), ("T2", T, "A", H))
 
@@ -139,9 +139,41 @@ def test_r18_rejects_a_chord_and_checks_circle_on_unbridged_body() -> None:
 
     assert fires(base)
     assert not fires((*base, ("D", O, "A", O)))
-    bridged_starts = (*base, ("T1", H, "T2", H), ("F", O, "T1", H), ("F", O, "T2", H))
-    assert fires((*bridged_starts, ("D", O, "F", O)))
-    assert not fires((*bridged_starts, ("D", T, "F", O)))
+    bridged_starts = (
+        *base, ("T1", H, "T2", H), ("F1", O, "T1", H), ("F2", O, "T2", H),
+        ("F1", O, "F2", O), ("D", O, "F2", O),
+    )
+    assert fires((*bridged_starts, ("D", O, "F1", O)))
+    assert not fires((*bridged_starts, ("D", T, "F1", O)))
+
+
+def test_r18_unbridged_body_must_have_an_edge() -> None:
+    from causal_graph_algorithms.mag_background_knowledge import _r18
+    from causal_graph_algorithms.pag import _PAGState
+
+    # Wang–Tao–Zhou (2024), Definition 1 requires at least one circle–circle
+    # edge. A singleton between bidirected anchors permits this MAG with A → B.
+    representative = _mag(
+        ("A", "B", "D", "T1", "T2", "F"),
+        (
+            ("A", T, "B", H), ("D", H, "B", H), ("T1", H, "T2", H),
+            ("T1", T, "A", H), ("T1", T, "D", H), ("T1", T, "B", H),
+            ("T2", T, "A", H), ("T2", T, "D", H), ("T2", T, "B", H),
+            ("F", H, "T1", H), ("F", H, "T2", H), ("F", T, "D", H), ("F", T, "B", H),
+        ),
+    )
+    pag = ClosedPAG.from_mag(representative)
+    state = _PAGState.from_topology(pag.topology, separators={})
+    state.marks.update({
+        ("D", "B"): H, ("T1", "T2"): H, ("T2", "T1"): H,
+        ("T1", "F"): H, ("T2", "F"): H, ("T1", "A"): T, ("T2", "A"): T,
+    })
+    assert state.topology().edge("A", "B") == (O, H)
+    assert state.topology().edge("D", "F") == (O, O)
+    assert state.topology().edge("F", "T1") == (O, H)
+    assert state.topology().edge("F", "T2") == (O, H)
+    assert representative.topology.edge("A", "B") == (T, H)
+    assert ("A", "B", H) not in _r18(state)
 
 
 def test_rank_by_shannon_entropy_of_marks_at_the_target() -> None:
