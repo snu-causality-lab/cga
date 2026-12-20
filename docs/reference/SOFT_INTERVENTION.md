@@ -1,4 +1,4 @@
-# Soft-intervention equivalence
+# Soft-intervention equivalence and discovery
 
 The routines take causal DAGs with any latent variables represented
 explicitly. Pass the common observed labels as `observed`. Each routine
@@ -57,3 +57,46 @@ graphical equivalence for the supplied candidates and regime labels.
 
 [Lean companion for known targets](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/kocaoglu-et-al-2019-controlled-soft-interventions.md) ·
 [Lean companion for unknown targets](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/jaber-et-al-2020-unknown-soft-targets.md)
+
+## Learn a Ψ-PAG from exact oracles
+
+`learn_psi_fci` takes the observed labels in order, a CI oracle for one fixed
+regime, an invariance oracle, and the number of regimes. The invariance oracle
+receives `(i, j, y, given)` for zero-based regime positions `i < j` and returns
+whether the conditional law of `y` given those observed variables agrees across
+the two regimes. Use the paper's c-faithful soft-intervention setting without
+selection bias. The oracles supply Boolean decisions. [Jaber et al. (2020), Algorithm 1 and Definition 7](https://proceedings.neurips.cc/paper/2020/file/6cd9313ed34ef58bad3fdd504355e72c-Paper.pdf#page=7)
+
+```python
+from causal_graph_algorithms import learn_psi_fci
+
+# X causes Y, and only the mechanism of X differs between the two regimes.
+def independent(statement):
+    return False  # The only pair is marginally dependent in either regime.
+
+def invariant(i, j, outcome, given):
+    return outcome == "Y" and "X" in given
+
+result = learn_psi_fci(
+    ("X", "Y"), independent, invariant, regime_count=2,
+)
+(root,) = result.comparison_nodes
+assert result.graph.directed_children(root) == {"X"}
+assert result.graph.directed_children("X") == {"Y"}
+```
+
+The result gives the circle-marked skeleton, the graph after R0, and the final graph
+after R+ and Zhang's R1–R4 and R8–R10. It records each comparison vertex's regime
+pair and the first separating set for each removed adjacency. The conditioning
+sets passed to both oracles contain observed labels only. The returned separating
+sets also include comparison vertices as required by `InvToSep`. An outward edge
+from a comparison vertex means adjacency in the augmented graph and may come
+from an inducing path. [Jaber et al., Example 5](https://proceedings.neurips.cc/paper/2020/file/6cd9313ed34ef58bad3fdd504355e72c-Paper.pdf#page=6)
+
+`max_queries` bounds combined oracle calls, and `max_pairs` bounds the number of
+vertex pairs considered in the augmented graph. Exceeding either bound raises
+`SearchBudgetExceeded`. The Figure 2 fixture checks all three graph stages using
+d-separation in the latent DAG of Figure 1(a) and its explicit augmentation.
+The two I-MAGs in Example 7 witness the variation of the remaining circles.
+The general oracle interpretation uses Proposition 1's cross-regime equivalence
+and completeness uses Lemma 1's I-MAG realizability statement. [Figure 2 and Theorems 2–3](https://proceedings.neurips.cc/paper/2020/file/6cd9313ed34ef58bad3fdd504355e72c-Paper.pdf#page=8) · [Executable tests](../../tests/python/test_psi_fci.py) · [OCS proof scope](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/jaber-et-al-2020-unknown-soft-targets.md)

@@ -260,6 +260,12 @@ from .lsas_selection import (
     find_lsas_adjustment,
 )
 from .lwf_separators import find_minimal_lwf_separator, lwf_separator_is_minimal
+from .mag_background_knowledge import (
+    MAGBackgroundKnowledgeResult,
+    MAGLocalInterventionScore,
+    orient_mag_background_knowledge,
+    rank_mag_local_interventions,
+)
 from .mag_enumeration import enumerate_mags
 from .mag_listing import list_mag_equivalence_class
 from .maximality import (
@@ -318,6 +324,13 @@ from .pag_conditional_identification import (
     PAGRuleTwoExchange,
     UnresolvedConditionalPAGEffect,
     identify_pag_conditional_effect,
+)
+from .pag_reasoning import (
+    PAGDoCalculusResult,
+    PAGInvarianceResult,
+    check_pag_do_calculus_rule,
+    check_pag_intervention_invariance,
+    manipulate_pag,
 )
 from .pag_identification import (
     IdentifiedPAGEffect,
@@ -413,6 +426,7 @@ from .smucler_adjustment import (
     SmuclerReduction,
     smucler_adjustment_set,
 )
+from .psi_fci import PsiFCIResult, learn_psi_fci
 from .soft_intervention import (
     controlled_soft_intervention_mag,
     controlled_soft_intervention_markov_equivalent,
@@ -751,6 +765,8 @@ __all__ = [
     "LSASZeroEffect",
     "LossyConversionError",
     "MAGDirectedEdgeVisibilityWitness",
+    "MAGBackgroundKnowledgeResult",
+    "MAGLocalInterventionScore",
     "MAGListingDomainError",
     "MAGListingResourceLimitError",
     "MPDAG",
@@ -783,7 +799,12 @@ __all__ = [
     "NonIdentifiedPAGEffect",
     "NonIdentifiedPathSpecificEffect",
     "NonMaximalityWitness",
+    "PAGDoCalculusResult",
     "PAGDomainError",
+    "PAGInvarianceResult",
+    "check_pag_do_calculus_rule",
+    "check_pag_intervention_invariance",
+    "manipulate_pag",
     "PAGIdentificationResult",
     "IdentifiedConditionalPAGEffect",
     "PAGConditionalIdentificationResult",
@@ -957,6 +978,8 @@ __all__ = [
     "lwf_separated_sets",
     "lwf_separator_is_minimal",
     "list_mag_equivalence_class",
+    "orient_mag_background_knowledge",
+    "rank_mag_local_interventions",
     "m_separated",
     "m_adjustment_set_is_valid",
     "missing_data_full_law_obstructions",
@@ -977,6 +1000,8 @@ __all__ = [
     "anchor_fci_graph_stage",
     "probability_expression_to_tex",
     "prune_dag_adjustment_set",
+    "PsiFCIResult",
+    "learn_psi_fci",
     "psi_markov_equivalent",
     "psi_soft_intervention_mag",
     "recover_causal_effect",
