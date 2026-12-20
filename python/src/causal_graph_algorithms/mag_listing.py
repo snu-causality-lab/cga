@@ -94,6 +94,8 @@ def _has_unbridged_path(
 ) -> bool:
     """Decide Wang--Du--Zhou Definition 1 on a transient listing state.
 
+    The body has at least one circle–circle edge, as in the cited
+    Wang--Tao--Zhou definition of an unbridged path.
     Attachment checks reject cheap negative cases before path search.  The
     remaining search enumerates circle paths and checks minimality against
     every nonconsecutive adjacency in the full partial mixed graph.  That
@@ -106,7 +108,7 @@ def _has_unbridged_path(
         sorted(set(anchors), key=state.positions.__getitem__)
     )
     eligible = set(eligible_body) - set(anchor_nodes)
-    if len(anchor_nodes) < 2 or not eligible:
+    if len(anchor_nodes) < 2 or len(eligible) < 2:
         return False
 
     for first_anchor in anchor_nodes:
@@ -128,9 +130,6 @@ def _has_unbridged_path(
                 for node in eligible
                 if _circle_into_anchor(state, node, second_anchor)
             }
-            if first_attached & second_attached:
-                return True
-
             first_body = {
                 node
                 for node in first_attached
