@@ -529,6 +529,12 @@ from .matching_intervention import (
     MatchingInterventionOutcome,
     MatchingInterventionState,
 )
+from .response_only_acic import (
+    ResponseOnlyACICResult,
+    ResponseOnlyACICStep,
+    ResponseOnlyFeedback,
+    run_response_only_acic,
+)
 from .response_only_adjustment import (
     ResponseAdjustmentOption,
     possible_response_adjustments,
@@ -1073,6 +1079,10 @@ __all__ = [
     "jci123_direct_targets",
     "MatchingInterventionOutcome",
     "MatchingInterventionState",
+    "ResponseOnlyACICResult",
+    "ResponseOnlyACICStep",
+    "ResponseOnlyFeedback",
+    "run_response_only_acic",
     "ResponseAdjustmentOption",
     "possible_response_adjustments",
     "response_adjustment_for_mag",

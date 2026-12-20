@@ -33,6 +33,34 @@ assert plan.targets == (("A",),)
 assert plan.total_cost == 2
 ```
 
+## Response-only ACIC with exact feedback
+
+`run_response_only_acic` takes a `ClosedPAG`, a response label, and an oracle receiving the next treatment and its candidate minimal conditioning sets. The bounded reference search retains directed/bidirected MAG members and possible purities of their outgoing treatment arrows. It ranks unresolved possible ancestors by the number of circles at their own endpoints, with ties in input vertex order. It returns common marks, common pure arrows, the experiment trace, and any remaining treatments after the intervention budget. [Wang–Zhou, §§3.1, 3.3–3.4 and Algorithm 2](https://proceedings.neurips.cc/paper_files/paper/2021/file/7e7e69ea3384874304911625ac34321c-Paper.pdf#page=3)
+
+- `ResponseOnlyFeedback("no_directed_effect")` certifies that the treatment is outside the response's directed ancestors. Equality of response distributions alone can occur with a directed path even under observational faithfulness, so the oracle must supply the ancestry premise for this update.
+- `ResponseOnlyFeedback("matched", conditioning_set)` gives one offered minimal conditioning set for the true state. Interpreting a matched interventional distribution this way uses Assumption 1.
+- `ResponseOnlyFeedback("gbc_failure")` reports a directed effect whose generalized back-door criterion fails.
+
+The callback supplies these exact classifications. The program implements MAG and purity filtering in place of the paper's statistical distance threshold and local orientation procedure. Candidate purity assignments are graphical hypotheses, and the search does not test their joint realizability by latent-variable models. The globally accumulated search limits cover MAG members (`max_members`), treatment-specific purity states (`max_purity_states`), and conditioning sets (`max_subsets`).
+
+```python
+from causal_graph_algorithms import (
+    ClosedPAG, Mark, MaximalAncestralGraph, ResponseOnlyFeedback, run_response_only_acic,
+)
+
+pag = ClosedPAG.from_mag(MaximalAncestralGraph.from_text("X -> Y"))
+
+def observe(treatment, conditioning_sets):
+    assert treatment == "X" and conditioning_sets == ((),)
+    return ResponseOnlyFeedback("matched", ())
+
+result = run_response_only_acic(pag, "Y", observe)
+assert result.refinement.edge("X", "Y") == (Mark.TAIL, Mark.ARROW)
+assert result.pure_edges == (("X", "Y"),)
+```
+
+The Figure 5 regression applies the first intervention on `X` with the matched set `{T}` and checks the newly fixed mark and purity. [Appendix F, Figure 5](https://papers.nips.cc/paper_files/paper/2021/file/7e7e69ea3384874304911625ac34321c-Supplemental.pdf#page=33) · [Regressions](../../tests/python/test_response_only_acic.py)
+
 ## Compare and combine intervention regimes
 
 | Published result | CGA operation and reproducible check |
