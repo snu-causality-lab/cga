@@ -325,6 +325,13 @@ from .pag_conditional_identification import (
     UnresolvedConditionalPAGEffect,
     identify_pag_conditional_effect,
 )
+from .pag_reasoning import (
+    PAGDoCalculusResult,
+    PAGInvarianceResult,
+    check_pag_do_calculus_rule,
+    check_pag_intervention_invariance,
+    manipulate_pag,
+)
 from .pag_identification import (
     IdentifiedPAGEffect,
     NonIdentifiedPAGEffect,
@@ -785,7 +792,12 @@ __all__ = [
     "NonIdentifiedPAGEffect",
     "NonIdentifiedPathSpecificEffect",
     "NonMaximalityWitness",
+    "PAGDoCalculusResult",
     "PAGDomainError",
+    "PAGInvarianceResult",
+    "check_pag_do_calculus_rule",
+    "check_pag_intervention_invariance",
+    "manipulate_pag",
     "PAGIdentificationResult",
     "IdentifiedConditionalPAGEffect",
     "PAGConditionalIdentificationResult",
