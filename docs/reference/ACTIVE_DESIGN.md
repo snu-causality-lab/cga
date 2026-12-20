@@ -95,6 +95,22 @@ For stochastic off-target interventions, `off_target_verification_coverage` reco
 
 `find_strongly_separating_design(nodes, max_experiments=..., costs=...)` compares feasible cost-aware constructions with a constant-weight antichain. It returns `None` if the budget cannot support the ordered-pair condition. `p_colliders(dag, left, right, observed=..., max_states=...)` checks Definition 4.2 by simple-path search in an explicit DAG with semi-Markovian latent roots. A search beyond its work limit raises `SearchBudgetExceeded`. [Addanki et al., §§3–4](https://proceedings.mlr.press/v119/addanki20a/addanki20a.pdf)
 
+## Rank experiments by local MAG marks
+
+`rank_mag_local_interventions` takes a `ClosedPAG` and ranks the vertices by the entropy of an ideal observation of their incident marks. Each surviving MAG has equal weight. For a candidate vertex, MAGs with the same marks at that vertex form one outcome. The result lists the exact outcome counts and the entropy in nats. Ties follow the PAG's vertex order. Pass `endpoint_marks` to restrict the class using earlier results. [Wang, Du and Zhou, ICML 2025, §6, p. 9](https://raw.githubusercontent.com/mlresearch/v267/main/assets/wang25y/wang25y.pdf#page=9)
+
+```python
+from causal_graph_algorithms import ClosedPAG, MaximalAncestralGraph, rank_mag_local_interventions
+
+pag = ClosedPAG.from_mag(MaximalAncestralGraph.from_text("A -> B -> C; Isolated"))
+scores = rank_mag_local_interventions(pag, max_members=20)
+assert scores[0].vertex == "B"
+assert scores[-1].vertex == "Isolated"
+assert scores[-1].entropy == 0
+```
+
+The paper calls for maximizing entropy, while its displayed score is `sum(p * log(p))`. The implementation uses the standard Shannon score `-sum(p * log(p))`. The regression ranks an informative vertex above an isolated vertex and compares every outcome count to direct enumeration. The operation scores ideal graph feedback, so the mark observations are inputs to the experimental model. [Finite regressions](../../tests/python/test_pag_background_knowledge.py) · [Endpoint constraints and budgets](PAG_DISCOVERY.md#orient-endpoints-under-background-knowledge)
+
 ## Compare the Lean fixtures
 
 With CGA installed, run the comparator from its source root against the active-discovery JSON exports in the OCS fixture directory.
