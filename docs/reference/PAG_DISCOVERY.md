@@ -55,3 +55,24 @@ feedback = AncestralExpertFeedback(("A", "B"), AncestralRelation.FORWARD, accura
 posterior = update_ancestral_graph_weights(graphs, (1, 2, 3, 4), (feedback,))
 assert all(isclose(actual, weight / 16) for actual, weight in zip(posterior, (7, 2, 3, 4), strict=True))
 ```
+
+## Orient endpoints under background knowledge
+
+`orient_mag_background_knowledge` starts from a validated `ClosedPAG`. An entry `("D", "B"): Mark.TAIL` specifies the mark at `D` on the edge between `D` and `B`. The function applies R1–R18 to a working PMG and checks each inferred mark against every surviving member of the bounded MAG class. Its result gives the refined `EndpointMarkedGraph`, the source PAG, the number of compatible MAGs, and the rules that changed a mark. Inconsistent knowledge raises `PAGDomainError`. The rule closure may leave some invariant marks circular. [Wang, Du and Zhou, ICML 2025, §4 and Proposition 2](https://proceedings.mlr.press/v267/wang25y.html)
+
+```python
+from causal_graph_algorithms import ClosedPAG, Mark, MaximalAncestralGraph, orient_mag_background_knowledge
+
+mag = MaximalAncestralGraph.from_text("D -> B; D -> C; B -> C; B -> A; C -> A")
+pag = ClosedPAG.from_mag(mag)
+result = orient_mag_background_knowledge(
+    pag, endpoint_marks={("D", "B"): Mark.TAIL}, max_members=100
+)
+assert result.topology.edge("C", "A") == (Mark.TAIL, Mark.CIRCLE)
+assert result.compatible_count == 10
+assert 17 in result.applied_rules
+```
+
+The example reproduces Figure 8(a–b). Figure 8(c–d) triggers R18 and makes the edge between `A` and `B` bidirected. The tests independently enumerate endpoint completions and check ancestrality, maximality, and the full m-separation signature. Separate cases check the literal endpoint condition in R17, both branches of R18, and a chord that blocks R18. [Figure 8 and proof of Proposition 2](https://www.lamda.nju.edu.cn/duwb/POLY_MAGLIST-ICML25/POLY_MAGLIST.pdf#page=8) · [Regressions](../../tests/python/test_pag_background_knowledge.py)
+
+Both this operation and [MAG experiment ranking](ACTIVE_DESIGN.md#rank-experiments-by-local-mag-marks) use `max_members` as a cap on the observational class before filtering. The `max_nodes` and `max_circle_endpoints` input guards default to 12 and 16. Exceeding a guard raises `SearchBudgetExceeded`; exceeding the class cap raises `MAGListingResourceLimitError`. These bounds control the admitted input size and stored member count. Individual calls can still perform exponential search.

@@ -260,6 +260,12 @@ from .lsas_selection import (
     find_lsas_adjustment,
 )
 from .lwf_separators import find_minimal_lwf_separator, lwf_separator_is_minimal
+from .mag_background_knowledge import (
+    MAGBackgroundKnowledgeResult,
+    MAGLocalInterventionScore,
+    orient_mag_background_knowledge,
+    rank_mag_local_interventions,
+)
 from .mag_enumeration import enumerate_mags
 from .mag_listing import list_mag_equivalence_class
 from .maximality import (
@@ -745,6 +751,8 @@ __all__ = [
     "LSASZeroEffect",
     "LossyConversionError",
     "MAGDirectedEdgeVisibilityWitness",
+    "MAGBackgroundKnowledgeResult",
+    "MAGLocalInterventionScore",
     "MAGListingDomainError",
     "MAGListingResourceLimitError",
     "MPDAG",
@@ -951,6 +959,8 @@ __all__ = [
     "lwf_separated_sets",
     "lwf_separator_is_minimal",
     "list_mag_equivalence_class",
+    "orient_mag_background_knowledge",
+    "rank_mag_local_interventions",
     "m_separated",
     "m_adjustment_set_is_valid",
     "missing_data_full_law_obstructions",
