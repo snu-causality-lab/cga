@@ -426,6 +426,7 @@ from .smucler_adjustment import (
     SmuclerReduction,
     smucler_adjustment_set,
 )
+from .psi_fci import PsiFCIResult, learn_psi_fci
 from .soft_intervention import (
     controlled_soft_intervention_mag,
     controlled_soft_intervention_markov_equivalent,
@@ -993,6 +994,8 @@ __all__ = [
     "anchor_fci_graph_stage",
     "probability_expression_to_tex",
     "prune_dag_adjustment_set",
+    "PsiFCIResult",
+    "learn_psi_fci",
     "psi_markov_equivalent",
     "psi_soft_intervention_mag",
     "recover_causal_effect",
