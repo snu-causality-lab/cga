@@ -119,7 +119,7 @@ def learn_psi_fci(
     try:
         state.apply(0, _r0(state))
         collider_graph = state.topology()
-        roots_outward = []
+        roots_outward: list[tuple[str, str, Mark]] = []
         for root in comparison_labels:
             for neighbor in state.ordered_neighbors(root):
                 roots_outward.extend(((root, neighbor, Mark.TAIL), (neighbor, root, Mark.ARROW)))
