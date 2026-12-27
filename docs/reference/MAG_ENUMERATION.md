@@ -15,6 +15,14 @@ satisfying the illustrated background knowledge. [Paper](https://proceedings.mlr
 [Fixture](../../tests/fixtures/papers/wang_du_zhou_2025_figure1.json) ·
 [Class-listing tests](../../tests/python/test_mag_listing_contract.py)
 
+Wang, Du and Zhou’s Theorem 3 bounds the total cost divided by the number
+of outputs. In Algorithm 1, initialization on a complete all-circle PAG
+with $d$ vertices collects at least $2^{d-1}$ orientations at the chosen
+vertex. Every subset of its neighbors can precede it in a total order,
+producing a different local orientation. This work comes before the
+first recursive output. The CGA class-listing API returns the full
+tuple. [Algorithm 1 and Theorem 3](https://raw.githubusercontent.com/mlresearch/v267/main/assets/wang25y/wang25y.pdf#page=6)
+
 ## Use
 
 ```python

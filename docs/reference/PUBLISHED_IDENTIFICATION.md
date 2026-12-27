@@ -40,11 +40,16 @@ observational joint even when observation is unavailable as a source.
 c-gID applies Rule 2 to each conditioning vertex `z`. It removes edges
 with arrowheads at `X` and directed edges out of `z`, then tests whether
 `{z}` and `Y` are m-separated given `X` and the other conditioning
-vertices. The printed MaxBI line 5 uses different sets for
-this check. c-gID runs gID on the reduced joint query and returns any
+vertices. The printed MaxBI line 5 uses a different cut. In the graph
+`X → Z → Y, X ↔ Z`, that cut misses the exchange of `Z`. Two strictly
+positive models agree on the observational joint but give different
+`P(Z = 1 | do(X = 0))`, $7/16$ and $5/16$. In both, the requested
+`P(Y | do(X), Z)` is identified as `P(Y | Z)`. c-gID runs gID on the
+reduced joint query and returns any
 nonidentification witness for that query. If `max_rule_two_checks` prevents
 completion, it raises `ConditionalGeneralizedBudgetExceeded`.
-[MaxBI and Figure 2 regression fixture](../../tests/fixtures/papers/kivva_2023_cgid.json)
+[Positive binary regression](../../tests/python/test_conditional_generalized_identification.py) ·
+[MaxBI and Figure 2 source fixture](../../tests/fixtures/papers/kivva_2023_cgid.json)
 
 ```python
 from causal_graph_algorithms import DAG, IdentifiedEffect, identify_causal_effect
@@ -251,6 +256,12 @@ supplies compatible distributions and support for the ratios in the formulas.
   an optional population margin. It requires selected data and returns
   `RecoveredExternalEffect` with a formula or `ExternalRecoveryNotEstablished`.
   [Correa, Tian, and Bareinboim, 2019](https://causalai.net/r38.pdf)
+
+With the external margin `P(C)` in the seven-vertex regression,
+generalized adjustment with `({W, A, C}, {C})` recovers the effect in a
+strictly positive finite model while IDSB stops. The paper’s Figure 2(b)
+has the reverse outcome. [Lean graph and source comparison](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/correa-tian-bareinboim-2019-selection-identification.md#when-generalized-adjustment-uses-an-external-margin) ·
+[Regression](../../tests/python/test_external_selection_recovery.py)
 
 `RecoveryBudgetExceeded` reports resource exhaustion. `NoSelectionAdjustmentPair`
 means the criterion admits no adjustment pair within the supplied constraints.

@@ -50,6 +50,45 @@ def test_maxbi_uses_candidate_rule_two_cut_and_not_printed_complement_cut():
     assert result.rule_two_interventions == ("Z",)
 
 
+def test_printed_maxbi_can_leave_a_nonidentified_joint_on_positive_data():
+    # X=U for fair latent U. Independent private noise draws Z from the
+    # (X,U) row and Y from its single-parent row indexed by Z.
+    z_kernels = (
+        (Fraction(1, 4), Fraction(5, 8), Fraction(3, 8), Fraction(3, 4)),
+        (Fraction(1, 4), Fraction(3, 8), Fraction(5, 8), Fraction(3, 4)),
+    )
+    y_kernel = (Fraction(1, 4), Fraction(3, 4))
+    observational = []
+    intervened_z = []
+    intervened_joint = []
+    for z_kernel in z_kernels:
+        cells = {}
+        for x, z, y in itertools.product((0, 1), repeat=3):
+            z_prob = z_kernel[3 * x]  # The observed row has U=X.
+            y_prob = y_kernel[z]
+            cells[x, z, y] = (
+                Fraction(1, 2) * (z_prob if z else 1 - z_prob)
+                * (y_prob if y else 1 - y_prob)
+            )
+        observational.append(cells)
+        # Under do(X=0), both latent rows occur with equal probability.
+        z_under_do = (z_kernel[0] + z_kernel[1]) / 2
+        intervened_z.append(z_under_do)
+        intervened_joint.append(z_under_do * y_kernel[1])
+    assert observational[0] == observational[1]
+    assert min(observational[0].values()) == Fraction(1, 32)
+    assert intervened_z == [Fraction(7, 16), Fraction(5, 16)]
+    assert intervened_joint == [Fraction(21, 64), Fraction(15, 64)]
+
+    graph = AcyclicDirectedBidirectedGraph.from_text("X --> Z --> Y; X <-> Z")
+    result = _effect(graph, x="X", z="Z")
+    assert isinstance(result, IdentifiedConditionalGeneralizedEffect)
+    assert result.rule_two_interventions == ("Z",)
+    for x, z in itertools.product((0, 1), repeat=2):
+        cells = observational[0]
+        assert cells[x, z, 1] / (cells[x, z, 0] + cells[x, z, 1]) == y_kernel[z]
+
+
 def test_sources_are_exact_copied_and_not_closed_under_intervention_subsets():
     graph = AcyclicDirectedBidirectedGraph.from_text("X --> Y; X <-> Y; Z")
     sources = [["X"], ["X"], []]

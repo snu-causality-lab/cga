@@ -11,7 +11,7 @@ import pytest
 from causal_graph_algorithms import (
     AcyclicDirectedBidirectedGraph, DAG, DirectedBidirectedGraph, Probability,
     RecoveryBudgetExceeded, RecoveryDomainError, NoSelectionAdjustmentPair,
-    find_selection_adjustment_pair,
+    SelectionAdjustmentPair, find_selection_adjustment_pair,
 )
 from tests.python.external_recovery_oracles import (
     RationalSCM, assert_exact_formula, evaluate_sources,
@@ -91,6 +91,35 @@ def test_nonadjustment_paper_figure_and_both_external_margins(external):
             g, source(g), interventions="X", outcomes="Y", population_data=population)
         assert isinstance(result, external.RecoveredExternalEffect)
         assert_exact_formula(g, source(g), result, population, seed=3)
+
+
+def test_generalized_adjustment_recovers_with_external_margin_when_idsb_stops(external):
+    """Counterexample to R-38 Theorem 5 and Appendix D Lemma 12."""
+    raw = DirectedBidirectedGraph(
+        nodes=("W", "X", "Y", "A", "B", "C", "S"),
+        directed=(("W", "X"), ("X", "Y"), ("A", "S"), ("B", "S"),
+                  ("C", "Y"), ("C", "S")),
+        bidirected=(("W", "Y"), ("W", "A"), ("X", "B")),
+    )
+    g = AcyclicDirectedBidirectedGraph.from_graph(raw)
+    data, population = source(g), Probability("C")
+    adjustment = frozenset(("W", "A", "C"))
+    population_adjustment = frozenset(("C",))
+    assert not all_pairs(raw, {"S"}, {"X"}, {"Y"})
+    assert (adjustment, population_adjustment) in all_pairs(
+        raw, {"S"}, {"X"}, {"Y"}, population={"C"})
+
+    query = dict(interventions="X", outcomes="Y", population_data=population)
+    pair = find_selection_adjustment_pair(g, data, allowed=adjustment, **query)
+    assert isinstance(pair, SelectionAdjustmentPair)
+    assert frozenset(pair.adjustment) == adjustment
+    assert frozenset(pair.population_adjustment) == population_adjustment
+    assert_exact_formula(g, data, pair, population, seed=3)
+
+    result = external.recover_causal_effect_with_external_data(g, data, **query)
+    assert isinstance(result, external.ExternalRecoveryNotEstablished)
+    assert result.reason == "idsb_failed"
+    assert result.population_data == population
 
 
 def test_no_population_source_is_not_implicitly_supplied(external):

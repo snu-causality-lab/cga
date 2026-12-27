@@ -1,8 +1,16 @@
 {
   "citation": "Jaber, A., Zhang, J., and Bareinboim, E. (2019). Causal Identification under Markov Equivalence: Completeness Results. ICML 2019, Figure 2 and Algorithm 1.",
   "primary_source": {
+    "edition": "Author technical report R-42",
+    "url": "https://causalai.net/r42.pdf",
     "sha256": "a8b1e9121b148ec27c406f13ba996ac6272379e7608a18db70b94fa311bbcb6e",
     "independently_read_pages": [4, 5, 6, 7]
+  },
+  "publication_edition": {
+    "edition": "ICML 2019, PMLR 97:2981–2989",
+    "url": "https://proceedings.mlr.press/v97/jaber19a/jaber19a.pdf",
+    "sha256": "cbd151f94b75ea923453f93afbe5881d1c48ee4223b9021fcb0821815ad23952",
+    "figure": 2
   },
   "nodes": ["X1", "X2", "Y1", "Y2", "Y3", "Y4", "Y5"],
   "edges": [

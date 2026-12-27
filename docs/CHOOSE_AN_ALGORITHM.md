@@ -110,6 +110,8 @@ For treatment- and outcome-inducing proxies, see [finite bridge estimation](refe
 The [DML example](reference/DML_ESTIMATION.md) uses DoubleML to estimate an effect
 under observed adjustment.
 
+For the paper editions and scopes checked against current implementations, see the [paper review history](reference/PAPER_REVIEWS.md).
+
 ## Read the result
 
 Use the documented result type to tell success from failure. A successful

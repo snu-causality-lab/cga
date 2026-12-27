@@ -7,7 +7,8 @@ graphical optimality test in Theorem 3 of Jakob Runge, *Necessary and sufficient
 graphical conditions for optimal adjustment sets in causal graphical models with
 hidden variables*, NeurIPS 2021
 ([proceedings](https://proceedings.neurips.cc/paper/2021/file/8485ae387a981d783f8764e508151cd9-Paper.pdf)).
-The reference edition is [arXiv v4](https://arxiv.org/abs/2102.10324v4).
+The code checks use [arXiv:2102.10324v4, 23 June 2023](https://arxiv.org/abs/2102.10324v4).
+[OCS source editions and Lean scope](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/runge-2021-o-set.md)
 It gives Definitions 3–4 on pp. 5–6, Theorem 3 on pp. 7–8, and Algorithm C.1
 on p. 23. CGA implements these definitions independently of Tigramite.
 
