@@ -108,6 +108,39 @@ assert state.expected_eliminations("A") == 1
 assert state.observe("A", "r3").matching_count == 1
 ```
 
+## Learn a cyclic graph in two stages
+
+Mokhtarian et al. start with an undirected supergraph of the true skeleton in a fully observed simple structural causal model. A complete graph is a valid starting point. `plan_colored_interventions` chooses a batch that separates both orders of each neighboring pair. `learn_cyclic_reachability` uses its marginal independence answers to find reachability and strongly connected components. `plan_lifted_interventions` plans a second batch from those components, and `learn_cyclic_graph` uses new independence answers to recover the arrows. [JMLR 2023, Algorithms 1–2](https://jmlr.org/papers/v24/22-1425.html)
+
+The oracle receives a target tuple and a `CIStatement`. Return `True` for independence under that regime. The paper assumes full-support, independently randomized hard interventions and CI answers that agree with d- or σ-separation in each intervention graph. Here the true graph simulates the answers. In a real experiment, obtain the answers for the first batch before planning the second.
+
+```python
+from causal_graph_algorithms import (
+    DirectedBidirectedGraph, EndpointMarkedGraph,
+    learn_cyclic_graph, learn_cyclic_reachability,
+    plan_colored_interventions, plan_lifted_interventions, sigma_separated_sets,
+)
+
+skeleton = EndpointMarkedGraph.from_text("A --- B; B --- C")
+truth = DirectedBidirectedGraph(
+    nodes=skeleton.nodes, directed=(("A", "B"), ("B", "A"), ("B", "C"))
+)
+
+def independent(targets, statement):
+    regime = DirectedBidirectedGraph(
+        nodes=truth.nodes, directed=((a, b) for a, b in truth.directed if b not in targets)
+    )
+    return sigma_separated_sets(regime, statement.left, statement.right, statement.given)
+
+first = plan_colored_interventions(skeleton)
+state = learn_cyclic_reachability(skeleton, first, independent)
+assert state.components == (("A", "B"), ("C",))
+second = plan_lifted_interventions(state)
+assert learn_cyclic_graph(state, second, independent) == truth
+```
+
+On Figure 5, the four colored experiments of Example 5 give an auxiliary graph with 18 arrows and out-neighbors `{X3, Y2}` for `X2`. Twelve separate singleton experiments reproduce the extra arrows in the printed panel 5(c). Example 7's lifted batch recovers the graph in panel 5(a). With a supplied skeleton supergraph, an acyclic auxiliary graph can include shortcuts. In that case the second batch uses the observational regime, represented by an empty target. [Figure 5 and Examples 5–7](https://jmlr.org/papers/volume24/22-1425/22-1425.pdf#page=16) · [Regressions](../../tests/python/test_cyclic_experiment_design.py)
+
 ## Graph operations for checking a learned structure
 
 | Published result | CGA operation and reproducible check |

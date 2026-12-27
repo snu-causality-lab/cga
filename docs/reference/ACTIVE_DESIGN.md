@@ -57,6 +57,22 @@ assert len(state.partition(plan.targets)) == 6
 
 `minimum_ordered_pair_intervention_targets(nodes)` uses an antichain of intervention signatures. `uncovered_ordered_pairs(nodes, targets=..., required_pairs=...)` checks for an experiment that targets the first vertex and leaves the second untargeted for each required pair. Omitting `required_pairs` checks all distinct ordered pairs. [Hyttinen, Eberhardt and Hoyer, §4.2](https://jmlr.org/papers/volume14/hyttinen13a/hyttinen13a.pdf#page=10)
 
+### Plan a cost-constrained singleton batch
+
+`find_budgeted_singleton_design` takes a connected undirected `CPDAG` and a total budget. Supply nonnegative integer or `Fraction` costs by vertex. The function chooses a fixed batch of separate singleton experiments that maximizes the minimum number of oriented edges over the possible outcomes. It breaks ties by cost, number of experiments, and vertex order. The search uses the recursion in Eq. (4) and raises `SearchBudgetExceeded` if it reaches `max_states`. [LazyIter, §5.2](https://proceedings.mlr.press/v119/ahmaditeshnizi20a/ahmaditeshnizi20a.pdf#page=7)
+
+```python
+from causal_graph_algorithms import CPDAG, EndpointMarkedGraph, find_budgeted_singleton_design
+
+graph = CPDAG.from_graph(EndpointMarkedGraph.from_text("A --- B; A --- C; B --- C"))
+plan = find_budgeted_singleton_design(graph, budget=2, costs={"C": 3})
+assert plan.targets == (("A",), ("B",))
+assert plan.total_cost == 2
+assert plan.guaranteed_orientations == 3
+```
+
+Each tuple in `plan.targets` is one experiment. A joint experiment on `A` and `B` leaves their common edge undirected on this triangle. Algorithm 4's implementation follows Eq. (4) on the current induced subgraph and assigns zero to an empty experiment batch. The paper's pseudocode returns a set of targets on line 12. [Regression and authors' seven-vertex example](../../tests/python/test_lazyiter_design.py)
+
 ## Choose a separator after feedback
 
 `choose_clique_separator_interventions(state)` selects a balanced clique separator in each unresolved component. Its tuple lists separate singleton experiments. Update the state with their feedback before choosing the next batch. `choose_r_adaptive_interventions(state, rounds=r, round_index=i)` uses balanced clique-tree partitioning with round indices starting at zero. It targets every vertex of a clique component in the current round. Its final planned round targets all vertices incident to an unresolved line. [Choo, Shiragur and Bhattacharyya, NeurIPS 2022](https://proceedings.neurips.cc/paper_files/paper/2022/hash/5340b0c0b76dc0115f5cc91c20c1251d-Abstract-Conference.html) · [Choo and Shiragur, UAI 2023, Algorithm 2](https://proceedings.mlr.press/v216/choo23a/choo23a.pdf#page=8)

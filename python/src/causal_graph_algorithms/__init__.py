@@ -11,6 +11,22 @@ from .active_design import (
     score_single_interventions,
 )
 from .active_tree import select_tree_root_intervention, update_tree_root_candidates
+from .context_specific_identification import (
+    ContextSpecificBranch,
+    ContextSpecificEffect,
+    ContextSpecificIdentificationNotEstablished,
+    ContextSpecificIdentificationResult,
+    identify_context_specific_causal_effect,
+)
+from .cyclic_experiment_design import (
+    CyclicReachability,
+    InterventionalCIOracle,
+    learn_cyclic_graph,
+    learn_cyclic_reachability,
+    plan_colored_interventions,
+    plan_lifted_interventions,
+)
+from .lazyiter_design import BudgetedSingletonDesign, find_budgeted_singleton_design
 from .adaptive_intervention import (
     balanced_clique_separator,
     choose_clique_separator_interventions,
@@ -1219,4 +1235,17 @@ __all__ = [
     "LCCLOCIndependenceArc",
     "LCCLOCResult",
     "learn_lccloc",
+    "BudgetedSingletonDesign",
+    "find_budgeted_singleton_design",
+    "CyclicReachability",
+    "InterventionalCIOracle",
+    "learn_cyclic_graph",
+    "learn_cyclic_reachability",
+    "plan_colored_interventions",
+    "plan_lifted_interventions",
+    "ContextSpecificBranch",
+    "ContextSpecificEffect",
+    "ContextSpecificIdentificationNotEstablished",
+    "ContextSpecificIdentificationResult",
+    "identify_context_specific_causal_effect",
 ]

@@ -111,6 +111,29 @@ The pass covers this restricted chain-rule transformation. The paper's
 general simplification-set search and quotient cancellation are beyond
 this API's scope.
 
+## Identify an effect by root-control context
+
+`identify_context_specific_causal_effect` implements the sufficient procedure from Algorithm 1 of Mokhtarian et al. Supply a DAG including latent vertices, its observed subset, the full finite domain of each observed root control, and the context-specific edge deletions. A deletion says that the child's structural function omits that parent in the specified context. The label key is a tuple of values in `control_domains` order. An edge deletion applies whenever the child's control parents agree with its label. CGA then projects each reduced graph onto its observed non-control vertices and runs ID. [AISTATS 2022, Definitions 2, 5–6 and Algorithm 1](https://proceedings.mlr.press/v151/mokhtarian22a.html)
+
+```python
+from causal_graph_algorithms import DAG, ContextSpecificEffect, identify_context_specific_causal_effect
+
+# Figure 4. U is latent, and the mechanism changes with the observed root C.
+graph = DAG.from_text("U --> X --> Y; U --> Y; C --> X; C --> Y")
+result = identify_context_specific_causal_effect(
+    graph,
+    observed=("C", "X", "Y"),
+    control_domains={"C": (0, 1)},
+    edge_labels={(0,): (("U", "X"),), (1,): (("X", "Y"),)},
+    interventions="X",
+    outcomes="Y",
+)
+assert isinstance(result, ContextSpecificEffect)
+assert tuple(branch.assignment for branch in result.branches) == ((("C", 0),), (("C", 1),))
+```
+
+Each branch holds a probability expression with the control values fixed. For a strictly positive observational joint, evaluate each expression and weight it by the observational probability of its assignment. For Figure 4 the branches reduce to `P(Y | X, C=0)` and `P(Y | C=1)`. If separate ID encounters a hedge, `ContextSpecificIdentificationNotEstablished` identifies the context and its hedge. The full labelled graph can still identify the effect through mechanisms shared across contexts, as in the OCS counterexample to the necessity direction of Theorem 1. [Paper examples and counterexample regressions](../../tests/python/test_context_specific_identification.py) · [OCS proof and counterexample](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/mokhtarian-et-al-2022-control-variable-csi.md)
+
 ## Recanting districts
 
 `find_recanting_district` checks Definition 2 of Shpitser (2013) on a `DAG` or
