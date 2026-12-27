@@ -238,6 +238,18 @@ from .fixing import (
     intrinsic_sets,
 )
 from .formula_simplification import simplify_identification_formula
+from .linear import (
+    GlobalIdentificationObstruction,
+    HalfTrek,
+    HalfTrekFlowCut,
+    HalfTrekIdentificationStep,
+    HalfTrekIdentifiable,
+    HalfTrekInconclusive,
+    HalfTrekInfiniteToOne,
+    HalfTrekResult,
+    classify_half_trek,
+    find_global_identifiability_obstruction,
+)
 from .frontdoor_adjustment import (
     FrontdoorAdjustmentDomainError,
     find_frontdoor_adjustment_set,
@@ -1248,4 +1260,14 @@ __all__ = [
     "ContextSpecificIdentificationNotEstablished",
     "ContextSpecificIdentificationResult",
     "identify_context_specific_causal_effect",
+    "GlobalIdentificationObstruction",
+    "HalfTrek",
+    "HalfTrekFlowCut",
+    "HalfTrekIdentificationStep",
+    "HalfTrekIdentifiable",
+    "HalfTrekInconclusive",
+    "HalfTrekInfiniteToOne",
+    "HalfTrekResult",
+    "classify_half_trek",
+    "find_global_identifiability_obstruction",
 ]
