@@ -84,10 +84,10 @@ given_one = ((0, 0), (Fraction(1, 4), Fraction(3, 4)))
 assert binary_iv_ate_bounds(given_zero, given_one) == (Fraction(1, 2), Fraction(1, 2))
 ```
 
-The lower endpoint uses [Balke and Pearl (1997), Equation (4)](https://ftp.cs.ucla.edu/pub/stat_ser/r199-jasa.pdf).
+The lower endpoint uses [Balke and Pearl (1997), Equation (4)](https://ftp.cs.ucla.edu/pub/stat_ser/r199-jasa.pdf#page=3).
 The upper endpoint uses the same formula after reflecting $Y$ to $1-Y$ and
 negating the result. Equation (5) prints the upper-bound inequality in the
-reverse direction. The interval in Section 4.1 uses the intended direction.
+reverse direction. The [interval in Section 4.1](https://ftp.cs.ucla.edu/pub/stat_ser/r199-jasa.pdf#page=4) uses the intended direction.
 
 Each left-arm state $(a,y)$ can be coupled with every right-arm state except
 $(a,1-y)$, because a response type assigns a single outcome to each treatment.

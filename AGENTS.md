@@ -11,9 +11,11 @@ scope, exact reported model ID, effort and evidence. Link a shared source
 review from OCS. Keep separate links for the official publication and the
 checked edition when they differ.
 
+For Markdown fact checks, consult the [incremental review table and instructions](docs/reference/PAPER_REVIEWS.md#incremental-source-checks) first. Recheck changed claims, affected code and open questions. Update the table only after comparing the evidence.
+
 Add a focused failing test before changing an implementation. For a graph algorithm, compare its result with the mathematical definition on small graphs or with an independent reference implementation. Keep the paper citation and the assumptions behind each expected result with the example.
 
-From the repository root, use the virtual environment from the [installation steps](README.md#install). This example runs the tests for two figures from an adjustment paper.
+From the repository root, use the virtual environment from the [installation steps](README.md#install). This example runs the tests for panels B and F of Figure 2 in Witte et al. (2020).
 
 ```sh
 python -m pip install -e '.[test]'

@@ -8,14 +8,22 @@ Omit the deterministic observation proxies, which are leaves with the true
 variable and indicator as parents. In an ADMG, represent unobserved common
 causes with bidirected edges.
 
+Supply indicator labels in `responses`. Queries about treatments, outcomes
+and partially observed variables use their substantive labels. When evaluating
+a formula, use the data's code for the observed state. Saadati and Tian use `1` for that
+state, and Mohan, Pearl and Tian use `0`. [Saadati and Tian, §2](https://faculty.sites.iastate.edu/jtian/files/inline-files/ecml-19-cmr.pdf#page=5) ·
+[Mohan, Pearl and Tian, Eq. (1)](https://proceedings.neurips.cc/paper/2013/file/0ff8033cf9437c213ee13937b1c4c455-Paper.pdf#page=3)
+
 ## Checking m-adjustment sets
 
 `m_adjustment_set_is_valid(graph, treatment, outcome, adjustment)` checks
 Saadati and Tian's graphical Definition 8 on a `MissingnessGraph`. Use
 disjoint substantive sets, with nonempty treatment and outcome sets.
+The published condition uses d-separation in the missingness DAG.
+For an ADMG input, CGA evaluates the corresponding tests by m-separation.
 The criterion excludes forbidden adjustment vertices and tests separation
-in the proper back-door and treatment-cut graphs. It uses response value
-one for the partially observed variables in the three supplied sets.
+in the proper back-door and treatment-cut graphs using the indicators for the
+partially observed variables in the three supplied sets.
 
 `iter_m_adjustment_sets(graph, treatment, outcome, allowed=...)` lists all
 sets satisfying Definition 8 within the supplied allowed set. It considers
@@ -54,8 +62,7 @@ take their observed state to reveal any partially observed parents.
 To evaluate the functional, take the joint cell for the substantive values
 and all indicators in their observed state. Divide by the product of the
 returned response probabilities, assuming positive complete-case support and
-the paper's model. The paper codes the observed state as zero. The API
-returns vertex names and leaves state coding to the caller.
+the paper's model.
 [Mohan, Pearl and Tian (2013), Theorem 2 and Eq. (6)](https://proceedings.neurips.cc/paper/2013/file/0ff8033cf9437c213ee13937b1c4c455-Paper.pdf)
 
 ## Recovering the full law

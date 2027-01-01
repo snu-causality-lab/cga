@@ -209,7 +209,7 @@ support premises.
 
 ### Conditional effects in a PAG
 
-`identify_pag_conditional_effect` accepts a no-selection `CausalPAG` and three disjoint sets. CIDP moves treatment or evidence vertices together by circle bucket. Each Rule 2 test uses the original graph's visibility, cuts arrowheads into the other interventions, and deletes visible outgoing edges or changes invisible outgoing edges to bidirected ones at the moved vertices. When all definite-status connecting paths are blocked, it records the exchange. It then applies IDP to the reduced joint and normalizes over the outcomes on the query support. [Jaber et al., Definitions 2–3, Theorem 1 and Algorithm 2](https://causalai.net/r86.pdf#page=8)
+`identify_pag_conditional_effect` accepts a no-selection `CausalPAG` and three disjoint sets. CIDP moves treatment or evidence vertices together by circle bucket. Each Rule 2 test uses the original graph's visibility, cuts arrowheads into the other interventions, and deletes visible outgoing edges or changes invisible outgoing edges to bidirected ones at the moved vertices. When all definite-status connecting paths are blocked, it records the exchange. It then applies IDP to the reduced joint and normalizes over the outcomes on the query support. [Jaber et al., Definition 2](https://causalai.net/r86.pdf#page=4) · [Definition 3 and Theorem 1](https://causalai.net/r86.pdf#page=5) · [Algorithm 2](https://causalai.net/r86.pdf#page=8)
 
 ```python
 from causal_graph_algorithms import (
@@ -229,7 +229,7 @@ assert [(step.variables, step.direction) for step in result.exchanges] == [
 ]
 ```
 
-On Figure 5 the regression evaluates the resulting formula on an exact finite SCM and compares it with the original conditional effect and the paper's simplified `P(Y | B, E, F)`. The explanatory prose attributes the final failed bucket test to a bidirected `B–E` edge. The test uses the invisible `B → Y`, which becomes `B ↔ Y` under the lower manipulation. [R-86, Example 4](https://causalai.net/r86.pdf#page=9) · [Regression](../../tests/python/test_pag_conditional_identification.py)
+On Figure 5 the regression evaluates the resulting formula on an exact finite SCM and compares it with the original conditional effect and the paper's simplified `P(Y | B, E, F)`. In the final exchange test the baseline actions are `{E, F}` and lower manipulation turns the invisible `B → Y` into `B ↔ Y`, blocking the exchange of `{A, B}`. The NeurIPS proceedings give this edge. The May R-86 prose gives `B ↔ E` and omits `F` in its description of that test. [NeurIPS proceedings, Example 4](https://proceedings.neurips.cc/paper_files/paper/2022/file/17a9ab4190289f0e1504bbb98d1d111a-Paper-Conference.pdf#page=9) · [May R-86, Example 4](https://causalai.net/r86.pdf#page=9) · [Regression](../../tests/python/test_pag_conditional_identification.py)
 
 `UnresolvedConditionalPAGEffect` records the first blocked action exchange, with its path, or the terminal marginal IDP failure. Those results describe where the algorithm stopped. OCS checks particular reduced-joint witnesses and records open steps in the general argument that uses R-86 Theorem 5. With empty evidence, the function uses marginal IDP directly. `max_path_extensions` bounds the simple-path search across Rule 2 tests. Exceeding it raises `SearchBudgetExceeded`. [OCS, Appendix E review](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/jaber-et-al-2022-marginal-idp.md#appendix-e-and-exact-reduced-joints)
 

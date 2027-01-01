@@ -21,7 +21,7 @@ with $d$ vertices collects at least $2^{d-1}$ orientations at the chosen
 vertex. Every subset of its neighbors can precede it in a total order,
 producing a different local orientation. This work comes before the
 first recursive output. The CGA class-listing API returns the full
-tuple. [Algorithm 1 and Theorem 3](https://raw.githubusercontent.com/mlresearch/v267/main/assets/wang25y/wang25y.pdf#page=6)
+tuple. [Algorithm 1](https://raw.githubusercontent.com/mlresearch/v267/main/assets/wang25y/wang25y.pdf#page=6) · [Theorem 3](https://raw.githubusercontent.com/mlresearch/v267/main/assets/wang25y/wang25y.pdf#page=7)
 
 ## Use
 
@@ -40,7 +40,7 @@ print(graph_to_text(graphs[1].topology))
 
 The four outputs are the empty graph, `X --> Y`, `X <-- Y`, and `X <-> Y`. The pinned labels prevent swapping X with Y. Without pins there are three isomorphism representatives; the two directed graphs then belong to the same orbit. This is not Markov equivalence: the different nonempty two-node graphs have the same independence model but are not all isomorphic.
 
-```python
+```text
 enumerate_mags(
     n: int, *, pinned: Sequence[str] = (),
     up_to_isomorphism: bool = True, max_output: int | None = None,

@@ -8,7 +8,7 @@ For experiments aimed at identifying an effect, comparisons across measured subs
 
 `PerfectInterventionState.from_cpdag(graph, max_dags=100_000)` enumerates the observational class. A state keeps its `dag_count` and `essential_graph`. `partition(targets)` returns each possible joint outcome, its DAG count and the corresponding essential graph. `observe(targets, cut_orientations)` forms a new state and raises `GraphValidationError` for incompatible feedback. `max_dags` bounds the initial enumeration and raises `SearchBudgetExceeded` when exceeded.
 
-Use a sequence of target sets, one per experiment. `(("A",), ("B",))` records two singleton experiments. `(("A", "B"),)` records one experiment and gives no cut orientation for the edge between its targets.
+Supply one target set per experiment. Both `("A", "B")` and `(("A",), ("B",))` describe two separate singleton experiments. `(("A", "B"),)` describes one joint experiment and gives no cut orientation for the edge between its targets. Pass one sequence of crossing-edge orientations per experiment in target order.
 
 `choose_singleton_intervention` accepts `"minimax"` for the smallest worst-case class, `"entropy"` for maximum entropy of the outcome under uniform DAG weights, or `"opt_single"` for the fewest worst-case undirected edges. The last computes the OptSingle objective by enumerating the current candidates. The function returns `None` once one DAG remains. `score_single_interventions` gives all three scores in vertex order. [He and Geng, §4.3](https://www.jmlr.org/papers/volume9/he08a/he08a.pdf#page=13) · [Hauser and Bühlmann, Eq. (1) and Figure 3](https://people.math.ethz.ch/~peterbu/Files/Manuscripts/active-learning.pdf#page=6)
 
@@ -31,7 +31,7 @@ assert choose_singleton_intervention(updated) == "C"
 
 The He–Geng Figure 3 replay uses Table 5's five counts `(6, 1, 1, 2, 2)` for `V4`. Their entropy under the paper's equation is approximately 1.3580 nats. The printed value is 1.3480. Table 7's tree replay includes the singleton outcome in which the target is itself the root. The OptSingle Figure 3 replay yields the published target sequence `5, 2, 3`. Its middle score row counts one fewer undirected edge for each candidate than the printed row. [He–Geng Table 5](https://www.jmlr.org/papers/volume9/he08a/he08a.pdf#page=14) · [He–Geng Table 7](https://www.jmlr.org/papers/volume9/he08a/he08a.pdf#page=15) · [OptSingle Figure 3](https://people.math.ethz.ch/~peterbu/Files/Manuscripts/active-learning.pdf#page=6)
 
-`count_interventional_dags(dag, targets)` takes a representative DAG and a conservative regime collection, such as `[(), ("A",)]` with an observational regime. It constructs the I-essential graph and counts the independent undirected chordal components with Clique-Picking. [Wienöbst, Bannach and Liśkiewicz, Theorem 5 and Figure 3](https://www.jmlr.org/papers/volume24/22-0495/22-0495.pdf#page=9)
+`count_interventional_dags(dag, targets)` takes a representative DAG and a conservative regime collection, such as `[(), ("A",)]` with an observational regime. It constructs the I-essential graph and counts the independent undirected chordal components with Clique-Picking. [Wienöbst, Bannach and Liśkiewicz, Theorem 5](https://www.jmlr.org/papers/volume24/22-0495/22-0495.pdf#page=9) · [Figure 3](https://www.jmlr.org/papers/volume24/22-0495/22-0495.pdf#page=8)
 
 ## Plan a batch
 
@@ -75,13 +75,13 @@ Each tuple in `plan.targets` is one experiment. A joint experiment on `A` and `B
 
 ## Choose a separator after feedback
 
-`choose_clique_separator_interventions(state)` selects a balanced clique separator in each unresolved component. Its tuple lists separate singleton experiments. Update the state with their feedback before choosing the next batch. `choose_r_adaptive_interventions(state, rounds=r, round_index=i)` uses balanced clique-tree partitioning with round indices starting at zero. It targets every vertex of a clique component in the current round. Its final planned round targets all vertices incident to an unresolved line. [Choo, Shiragur and Bhattacharyya, NeurIPS 2022](https://proceedings.neurips.cc/paper_files/paper/2022/hash/5340b0c0b76dc0115f5cc91c20c1251d-Abstract-Conference.html) · [Choo and Shiragur, UAI 2023, Algorithm 2](https://proceedings.mlr.press/v216/choo23a/choo23a.pdf#page=8)
+`choose_clique_separator_interventions(state)` selects a balanced clique separator in each unresolved component. Its tuple lists separate singleton experiments. Update the state with their feedback before choosing the next batch. `choose_r_adaptive_interventions(state, rounds=r, round_index=i)` uses balanced clique-tree partitioning with round indices starting at zero. The result lists vertex labels for separate singleton experiments. In the current round it selects every vertex of a clique component. Its final planned round targets all vertices incident to an unresolved line. [Choo, Shiragur and Bhattacharyya, NeurIPS 2022](https://proceedings.neurips.cc/paper_files/paper/2022/hash/5340b0c0b76dc0115f5cc91c20c1251d-Abstract-Conference.html) · [Choo and Shiragur, UAI 2023, Algorithm 2](https://proceedings.mlr.press/v216/choo23a/choo23a.pdf#page=8)
 
 For an undirected tree CPDAG, `select_tree_root_intervention` uses a central vertex of the remaining candidate subtree under a uniform prior. Its feedback is the target's parent, with `None` indicating the target itself is the root. `update_tree_root_candidates` returns the corresponding branch. [Greenewald et al., Algorithm 2](https://proceedings.neurips.cc/paper_files/paper/2019/file/5ee5605917626676f6a285fa4c10f7b0-Paper.pdf#page=6)
 
 `weighted_atomic_intervention_search(state, observe_cut, costs=...)` runs clique separator selection and ResolveDangling. The callback receives a singleton target tuple and returns its oriented crossing edges. The run includes the executed targets, their total cost, and the final state. `worst_case_atomic_verification_cost` takes the maximum of candidate-wise minimum verification costs, the benchmark in Eq. (2) for an observational state. [Choo and Shiragur, ICML 2023](https://proceedings.mlr.press/v202/choo23b.html)
 
-`directed_clique_decomposition(dag)` takes a known connected moral DAG and returns the directed clique graph, a chosen clique tree, its bidirected-component contraction, and residual DAGs. These are the graph structures used by the DCT policy once its clique orientations are available. The tests check a contraction with no arrow-meets in Figure 3 and the residuals in Figure 4. [Squires et al., Definitions 1–6 and Figure 4](https://proceedings.neurips.cc/paper_files/paper/2020/file/f57bd0a58e953e5c43cd4a4e5af46138-Paper.pdf#page=5)
+`directed_clique_decomposition(dag)` takes a known connected moral DAG and returns the directed clique graph, a chosen clique tree, its bidirected-component contraction, and residual DAGs. These are the graph structures used by the DCT policy once its clique orientations are available. The tests check a contraction with no arrow-meets in Figure 3 and the residuals in Figure 4. [Squires et al., Definitions 1–6 (PDF pp. 3–5)](https://proceedings.neurips.cc/paper_files/paper/2020/file/f57bd0a58e953e5c43cd4a4e5af46138-Paper.pdf#page=3) · [Figure 4](https://proceedings.neurips.cc/paper_files/paper/2020/file/f57bd0a58e953e5c43cd4a4e5af46138-Paper.pdf#page=5)
 
 `orient_directed_clique_graph(state)` reports the partially oriented clique graphs inferred from the current state. `learn_dag_with_clique_policy(state, oracle)` uses separate singletons for each clique intervention, then orients the contracted residuals. The policy requires intersection-incomparable clique graphs. It reports the targets in each phase and the final DAG. [Squires et al., Algorithms 1–2 and Definition 8](https://proceedings.neurips.cc/paper_files/paper/2020/file/f57bd0a58e953e5c43cd4a4e5af46138-Paper.pdf#page=6)
 
@@ -103,7 +103,7 @@ assert plan.targets == ("B",)
 assert plan.total_cost == 1
 ```
 
-For stochastic off-target interventions, `off_target_verification_coverage` records the joint cut-edge outcomes and their marginal probabilities. Supply a mapping from attempted actions to exact distributions on realized target sets. `find_optimal_off_target_verifying_policy` uses a bounded exact Bellman calculation on remaining covered edges. It assumes independent draws per attempt and observed realized targets. The published approximation uses the same reduction with an LP. [Choo, Shiragur and Uhler, §4](https://proceedings.mlr.press/v238/choo24a/choo24a.pdf#page=6)
+For stochastic off-target interventions, `off_target_verification_coverage` records the joint cut-edge outcomes and their marginal probabilities. Supply a mapping from attempted actions to exact distributions on realized target sets. `find_optimal_off_target_verifying_policy` uses a bounded exact Bellman calculation on remaining covered edges. It assumes independent draws per attempt and observed realized targets. The published approximation uses the same reduction with an LP. [Choo, Shiragur and Uhler, §4, Lemmas 9–10](https://proceedings.mlr.press/v238/choo24a/choo24a.pdf#page=5)
 
 ## Plan experiments with latent confounding
 
@@ -129,10 +129,10 @@ The paper calls for maximizing entropy, while its displayed score is `sum(p * lo
 
 ## Compare the Lean fixtures
 
-With CGA installed, run the comparator from its source root against the active-discovery JSON exports in the OCS fixture directory.
+From the CGA source root, use the environment from [installation](../../README.md#install) and the checked-in OCS JSON fixtures. The revisions below reproduce the comparison. `PYTHONPATH` selects the source in the current checkout. [CGA `059b442`](https://github.com/snu-causality-lab/cga/tree/059b44251fa6c24829fc2667f8b4084a0404d803) · [OCS fixtures at `37ca733`](https://github.com/snu-causality-lab/open-causal-science/tree/37ca7336ea96d55c6afb6bbab46b60aa107abf1b/replay/fixtures)
 
 ```sh
-python tests/compare_lean_active_design.py /path/to/open-causal-science/replay/fixtures
+PYTHONPATH=python/src python -B tests/compare_lean_active_design.py /path/to/open-causal-science/replay/fixtures
 ```
 
-The replay checks outcome counts, sequential target scores, covered-edge verification, I-MEC counts, and the bounded design example. [OCS proof map](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/cga.md)
+The script reports agreement on 9 He–Geng cases, 4 OptSingle cases, 8 singleton-coverage cases, 21 verification and I-MEC cases, and 1 bounded-design case. To regenerate the JSON, run the Lean exporters named in the [OCS proof map](https://github.com/snu-causality-lab/open-causal-science/blob/37ca7336ea96d55c6afb6bbab46b60aa107abf1b/docs/cga.md#active-causal-discovery-fixtures).

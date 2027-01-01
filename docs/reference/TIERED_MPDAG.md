@@ -31,7 +31,7 @@ assert result.topology.edge("A", "B") == (Mark.TAIL, Mark.TAIL)
 assert result.topology.edge("C", "D") == (Mark.TAIL, Mark.ARROW)
 ```
 
-[Bang and Didelez, Example 2 and Figure 2](https://proceedings.mlr.press/v216/bang23a/bang23a.pdf#page=4)
+[Bang and Didelez, Example 2](https://proceedings.mlr.press/v216/bang23a/bang23a.pdf#page=3) · [Figure 2](https://proceedings.mlr.press/v216/bang23a/bang23a.pdf#page=4)
 
 A malformed partition raises `PDAGDomainError`. A valid partition that
 has no consistent DAG extension returns `NoConsistentExtension` with reason

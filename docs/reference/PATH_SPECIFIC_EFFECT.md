@@ -5,7 +5,7 @@ and district product in Shpitser (2013), Theorems 3–4. It returns a symbolic
 formula for the joint outcome assignment under specified active and baseline
 treatment values. This is a probability of a path-specific response.
 [Journal article](https://doi.org/10.1111/cogs.12058) ·
-[Author preprint, Definition 2 and Theorems 3–4](https://arxiv.org/pdf/1205.0241v2#page=28)
+[Author preprint, Definition 2](https://arxiv.org/pdf/1205.0241v2#page=28) · [Theorem 3](https://arxiv.org/pdf/1205.0241v2#page=29) · [Theorem 4](https://arxiv.org/pdf/1205.0241v2#page=31)
 
 ```python
 from causal_graph_algorithms import DAG, IdentifiedPathSpecificEffect, identify_path_specific_effect

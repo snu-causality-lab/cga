@@ -28,10 +28,11 @@ Supply a mapping from vertex names to nonnegative integer or `Fraction`
 costs. An omitted cost defaults to one. By default, all vertices outside the
 target are eligible. Use `allowed` to restrict the search to an eligible
 vertex or an iterable of eligible vertices.
-A successful empty intervention means that the observational distribution
-suffices. A return value of `None` means the allowed vertices cannot hit
-every hedge. Ties are resolved by the number of intervened vertices and
-then by the declared vertex order. All costs are added exactly.
+A successful `MinimumCostIntervention` gives the intervention labels in `.vertices`
+and their exact `Fraction` cost in `.total_cost`. An empty `.vertices` means
+that the observational distribution suffices. `None` means the allowed
+vertices cannot hit every hedge. Ties are resolved by the number of intervened
+vertices and then by the declared vertex order.
 
 The paper's Figure 2(a) and §3.3 example give the two hedge differences
 `{v1, v2}` and `{v2}` for `S = {s1, s2}`. Choosing `v2`
@@ -103,7 +104,7 @@ experiments is $\lceil\log_2\omega\rceil$, where $\omega$ is the largest clique
 of unresolved edges, with zero returned targets when all edges are oriented.
 Figure 4 has a four-clique and requires two experiments. The implementation
 uses colors starting at zero, which fits the two bits at this boundary.
-[Hauser and Bühlmann, Corollary 2 and Figure 4](https://arxiv.org/pdf/1205.4174v3#page=7) ·
+[Hauser and Bühlmann, Corollary 2](https://arxiv.org/pdf/1205.4174v3#page=7) · [Figure 4](https://arxiv.org/pdf/1205.4174v3#page=8) ·
 [OCS companion](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/hauser-buhlmann-2014-active-learning.md)
 
 ## Designing minimum-cost interventions on a chordal skeleton
@@ -130,20 +131,32 @@ takes a validated DAG or ADMG and disjoint treatment and outcome sets. The
 outcome set must be nonempty. It drops irrelevant treatments using Rule 3,
 restricts to the ancestors of the remaining query, and solves a protected
 split-network cut with exact rational capacities. A `ProxyAdjustmentDesign`
-gives the intervention and adjustment sets, the remaining treatments, and
-the total intervention cost. `None` denotes infeasibility under this
-criterion and the allowed interventions. The positive integer `max_states`
+gives `.intervention`, `.adjustment`, `.minimal_treatments`, and the exact
+`.total_cost`. `None` denotes infeasibility under this criterion and the
+allowed interventions. The positive integer `max_states`
 bounds residual BFS vertex expansions. An invalid budget raises
 `SeparatorDomainError` and exhaustion raises `SearchBudgetExceeded`.
 
-An omitted vertex cost defaults to one. Supply nonnegative integer or
-`Fraction` costs. `allowed` restricts intervention vertices. The cut
-protects the outcomes and their ancestors after removing the remaining
-treatments from intervention. This preserves the target mechanisms used in the
-adjustment formula. Adjustment excludes that target ancestor set, its external
-parents, and their descendants before the proxy intervention. A descendant
-outside the target ancestor set can still be eligible for intervention.
-Optimality is with respect to this protected cut problem.
+Let $S$ be the outcomes and their ancestors after deleting the remaining
+treatments. In the relevant ancestral graph before those deletions, let
+$P$ be the external directed parents of $S$. Eligible adjustments are
+ancestors of $S$ outside $S$, $P$, and the directed descendants of $P$,
+all in that same graph.
+
+Removing a vertex's first copy represents adjustment. Removing its second
+copy represents intervention. The first copies of $S$ and $P$ are protected
+terminals. Interventions can target any vertex of the relevant graph
+outside $S$, subject to `allowed` when supplied. The protected second
+copies of $S$ keep their mechanisms available to the adjustment formula.
+Supply nonnegative integer or `Fraction` costs. An omitted cost defaults
+to one.
+
+The exact cost guarantee covers this protected cut problem. OCS proves the
+split-network and moral-graph cut correspondence for supplied eligibility and
+costs. CGA checks the solver against an independent moral-graph search on
+four-vertex single-treatment cases and tests both eligibility restrictions
+separately. [OCS proof and counterexamples](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/elahi-et-al-2024-fast-proxy-experiment-design.md) ·
+[Regressions](../../tests/python/test_proxy_adjustment.py)
 
 For example, on
 `X → Y` with a bidirected edge and a lower cost at `Y`, the printed

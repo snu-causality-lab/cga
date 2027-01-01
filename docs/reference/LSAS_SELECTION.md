@@ -3,8 +3,8 @@
 `find_lsas_adjustment(observed, *, treatment, outcome, independent)` evaluates
 the local sufficient rules from Li et al., *Local Learning for Covariate
 Selection in Nonparametric Causal Effect Estimation with Latent Variables*
-(NeurIPS 2025), with two explicit corrections. R2(i) does not require a witness
-variable, and R1 searches the empty adjustment set. The [NeurIPS paper](https://proceedings.neurips.cc/paper_files/paper/2025/file/b43a0e8a35b1c044b18cd843b9771915-Paper-Conference.pdf) and the [reproduction fixture](../../tests/fixtures/papers/li_2025_lsas.json) give the source and the corrected cases.
+(NeurIPS 2025). CGA tests R2(i) without a witness and includes the empty
+adjustment set in R1. The [NeurIPS paper](https://proceedings.neurips.cc/paper_files/paper/2025/file/b43a0e8a35b1c044b18cd843b9771915-Paper-Conference.pdf) and the [reproduction fixture](../../tests/fixtures/papers/li_2025_lsas.json) give the source and the corrected cases.
 
 Use this operation with an exact observational conditional independence (CI)
 oracle. It derives Markov blankets by full conditioning. The paper's
@@ -99,6 +99,13 @@ assert result.adjustment == ()
 The example uses graph separation to supply the exact oracle.
 
 ## Evidence
+
+[Theorem 3](https://proceedings.neurips.cc/paper_files/paper/2025/file/b43a0e8a35b1c044b18cd843b9771915-Paper-Conference.pdf#page=6) and [Algorithm 1](https://proceedings.neurips.cc/paper_files/paper/2025/file/b43a0e8a35b1c044b18cd843b9771915-Paper-Conference.pdf#page=7) require a witness for
+both R2 alternatives. With isolated X and W → Y, that loop has no witness.
+The [released code](https://github.com/zhengli0060/LSAS_NeurIPS_2025/blob/213c04d69136f171c8fb6c8323bf8e205e4c1d3a/LSAS.py#L174-L216) returns zero in this case.
+For S → X → Y, the printed R1 accepts the empty set, but the released
+R1 loop starts at size one. CGA returns an empty adjustment set. See the
+[OCS comparison](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/li-et-al-2025-lsas.md).
 
 The [source fixtures](../../tests/fixtures/papers/li_2025_lsas.json) preserve paper,
 upstream-code, and corrected outcomes separately. The

@@ -1,8 +1,5 @@
 # Chain graphs
 
-To compare these examples with Lean, see the
-[`--chain-graphs` replay instructions](GRAPH_OPERATIONS.md#compare-the-lean-graph-replays).
-
 `ChainGraph.from_graph(topology)` validates an `EndpointMarkedGraph` with
 directed arrows and undirected lines. When each undirected component is
 contracted, every arrow joins distinct components and the arrows form a DAG.
@@ -23,6 +20,10 @@ arrows undirected. The query is separated when no path connects the endpoints
 after deleting the conditioning vertices.
 [LWF global separation, Definition 6](https://proceedings.mlr.press/v72/javidian18a/javidian18a.pdf#page=3) ·
 [OCS companion](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/frydenberg-1990-chain-graph-markov.md)
+
+The [`--chain-graphs` replay](GRAPH_OPERATIONS.md#compare-the-lean-graph-replays)
+compares [LWF and AMP separation](AMP_SEPARATION.md) and
+[LWF minimal-separator results](LWF_SEPARATORS.md) with Lean.
 
 ```python
 from causal_graph_algorithms import ChainGraph, EndpointMarkedGraph, lwf_separated

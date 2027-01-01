@@ -357,7 +357,8 @@ PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider \
 
 These witnesses address the sufficiency proof in Appendix B.10 of arXiv v4,
 pp. 18–21. Both passages are on p. 19. Line numbers refer to the v4 LaTeX
-source `Runge_Optimal_adjustment_sets_v5_neurips.tex`, lines 1156–1267.
+[source archive](https://arxiv.org/src/2102.10324v4), file
+`Runge_Optimal_adjustment_sets_v5_neurips.tex`, lines 1156–1267.
 
 The first witness contradicts a proof step under its hypotheses. The second
 refutes a reading that drops Condition II. The third refutes a proposed

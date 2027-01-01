@@ -2,7 +2,7 @@
 
 `project.version` in [pyproject.toml](../pyproject.toml) is the Python
 package version. The project is in its 0.x alpha series. Use a development
-version such as `0.3.0.dev0` for work toward the next alpha. Give each
+version such as `0.4.0.dev0` when starting work on 0.4.0. Give each
 published wheel its own alpha version, such as `0.3.0a1`, and tag the
 source commit with that version prefixed by `v`.
 [Python version specifiers](https://packaging.python.org/en/latest/specifications/version-specifiers/)

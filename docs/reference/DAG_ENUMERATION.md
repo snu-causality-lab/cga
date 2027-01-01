@@ -26,7 +26,7 @@ scans scores and sorts the alternatives in each search frame. Streaming
 keeps the current search stack and graph state, with no cache of emitted
 DAGs.
 [Wienöbst et al. (2023), Algorithm 1](https://arxiv.org/pdf/2301.12212v2#page=4) ·
-[Algorithms 6–7](https://arxiv.org/pdf/2301.12212v2#page=12)
+[Algorithm 6](https://arxiv.org/pdf/2301.12212v2#page=12) · [Algorithm 7](https://arxiv.org/pdf/2301.12212v2#page=13)
 
 The regressions check all six DAGs from Figure 1 and the ten extensions of
 the MPDAG in Figure 3 against independent orientation enumeration. For a

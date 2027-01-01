@@ -37,7 +37,7 @@ The four panels in Anand–Hripcsak's Figure 2 give adjustment by `Z`, condition
 
 ## Query a cyclic cluster quotient
 
-`CyclicClusterDAG` uses an acyclic variable-level DAG or ADMG and allows directed cycles between its clusters. An internal directed or bidirected edge projects to a loop of that type. A loop requires at least two variables in its block. A directed cycle of singleton clusters is also impossible. `project_cyclic_cluster_dag` constructs the quotient. `cyclic_cluster_dag_is_compatible` checks exact agreement with the quotient, including its loops. [Yvernes et al., NeurIPS 2025, Definition 1 and Proposition 4](https://proceedings.neurips.cc/paper_files/paper/2025/file/69078488008b859a347ed36bc6531453-Paper-Conference.pdf#page=3)
+`CyclicClusterDAG` uses an acyclic variable-level DAG or ADMG and allows directed cycles between its clusters. An internal directed or bidirected edge projects to a loop of that type. A loop requires at least two variables in its block. A directed cycle of singleton clusters is also impossible. `project_cyclic_cluster_dag` constructs the quotient. `cyclic_cluster_dag_is_compatible` checks exact agreement with the quotient, including its loops. [Yvernes et al., NeurIPS 2025, Definition 1](https://proceedings.neurips.cc/paper_files/paper/2025/file/69078488008b859a347ed36bc6531453-Paper-Conference.pdf#page=3) · [Proposition 4](https://proceedings.neurips.cc/paper_files/paper/2025/file/69078488008b859a347ed36bc6531453-Paper-Conference.pdf#page=14)
 
 ```python
 from causal_graph_algorithms import (
@@ -61,7 +61,7 @@ assert check_cyclic_cluster_do_rule(graph, 3, exchange="X", outcomes="Y", condit
 | 2 | $P(y\mid do(w),do(x),z)=P(y\mid do(w),x,z)$ |
 | 3 | $P(y\mid do(w),do(x),z)=P(y\mid do(w),z)$ |
 
-In the example, each compatible graph has one member of `X` upstream of `Z` and another downstream of `Y`. Rule 3 cuts incoming arrowheads only at the downstream member. The surviving path from `X` to `Y` is blocked by conditioning on `Z`. Both the ancestry calculation and the second cut are made at the variable level. The API tests the graphical premise for one step of the calculus. [Yvernes et al., Theorems 2–3](https://proceedings.neurips.cc/paper_files/paper/2025/file/69078488008b859a347ed36bc6531453-Paper-Conference.pdf#page=7)
+In the example, each compatible graph has one member of `X` upstream of `Z` and another downstream of `Y`. Rule 3 cuts incoming arrowheads only at the downstream member. The surviving path from `X` to `Y` is blocked by conditioning on `Z`. Both the ancestry calculation and the second cut are made at the variable level. The API tests the graphical premise for one step of the calculus. [Yvernes et al., Theorem 2](https://proceedings.neurips.cc/paper_files/paper/2025/file/69078488008b859a347ed36bc6531453-Paper-Conference.pdf#page=7) · [Theorem 3](https://proceedings.neurips.cc/paper_files/paper/2025/file/69078488008b859a347ed36bc6531453-Paper-Conference.pdf#page=8)
 
 ### Search and examples from the paper
 
@@ -73,11 +73,11 @@ The regressions replay Figure 2(c,f), where the apparent connection in the unfol
 
 The oracle accepts `CIStatement(left, right, given)` and returns `True` for conditional independence. Its three attributes are disjoint frozen sets of cluster labels. `cluster_ci_oracle(partition, micro_oracle)` adapts a variable-level oracle by expanding every queried cluster to all its members. The discovery methods assume a faithful micrograph, an admissible partition, and absence of selection bias. Both search conditioning sets globally. `max_queries` bounds distinct calls to the supplied oracle, and an attempt to exceed it raises `SearchBudgetExceeded` without a result.
 
-`separating_sets[(left, right)]` stores a minimum-size separator in partition order, which also breaks ties. The two endpoint labels in a pair or triplet follow partition order. Each unshielded independence arc describes how CI between two nonadjacent endpoints changes when their common neighbor enters the conditioning set.
+Both results expose `separating_sets[(left, right)]`, which stores one smallest separator per nonadjacent pair. Partition order breaks ties and orders the two endpoints of each pair or triplet.
 
 ### CLOC with causal sufficiency
 
-`learn_cloc` returns the skeleton, one smallest separator per nonadjacent pair, and the unshielded independence arcs calculated with those separators. For multivariate partitions it orients the R0 proposals at singleton centers and R5 proposals at leaves whose addition to the conditioning set changes the oracle's answer. `orientation_candidates` records the checked proposals, the added conditioning clusters, and whether each proposal passed its guard. Undirected lines in this restricted output denote unresolved directions. With a partition of singletons, the function applies ordinary Meek closure and returns the usual CPDAG topology. [Anand et al., NeurIPS 2025, Algorithms 1–3](https://proceedings.neurips.cc/paper_files/paper/2025/file/7d998ff3e6ecce821986c9dd876be9bc-Paper-Conference.pdf#page=9)
+`learn_cloc` returns the skeleton and classifies each unshielded triplet using the recorded separator for its endpoints. The classification depends on whether the separator contains the common neighbor and, if it does not, whether adding that neighbor changes the CI answer. For multivariate partitions it orients the R0 proposals at singleton centers and R5 proposals at leaves of the learned cluster skeleton. The proposed leaf must be necessary for the observed change in independence when the selected clusters are added to the conditioning set. `orientation_candidates` records the checked proposals, the added conditioning clusters, and whether each proposal passed its guard. Undirected lines in this restricted output denote unresolved directions. With a partition of singletons, the function applies ordinary Meek closure and returns the usual CPDAG topology. [Anand et al., NeurIPS 2025, Algorithms 1–3](https://proceedings.neurips.cc/paper_files/paper/2025/file/7d998ff3e6ecce821986c9dd876be9bc-Paper-Conference.pdf#page=9)
 
 ```python
 from causal_graph_algorithms import (
@@ -95,11 +95,11 @@ assert result.graph.edge("X", "Z") == (Mark.TAIL, Mark.TAIL)
 assert any(proposal.rule == "R0" and not proposal.applied for proposal in result.orientation_candidates)
 ```
 
-The R0 regression shows a conditional-dependence change caused by a collider outside the tested triplet. Its raw arrow proposal points against the true cross-cluster arrow. A second regression shows that Algorithm 3 can learn a connection mark from a path outside its triplet and thereby give a reversed R5 proposal. Both proposed directions remain unresolved. [Published rules](https://proceedings.neurips.cc/paper_files/paper/2025/file/7d998ff3e6ecce821986c9dd876be9bc-Paper-Conference.pdf#page=9) · [Figure and rule regressions](../../tests/python/test_cluster_cloc.py)
+Here, conditioning on `Z` opens the collider at `z1`. The R0 proposal stays unresolved because `Z` contains multiple variables. In `test_r0_paper_inference_can_point_against_an_admissible_cluster_dag`, the dependence comes from a collider outside the tested triplet, and the proposed direction would reverse the true cross-cluster arrow. The separate R5 regression also gives a reversed proposal via an outside path. Both proposals stay unresolved. [Published rules](https://proceedings.neurips.cc/paper_files/paper/2025/file/7d998ff3e6ecce821986c9dd876be9bc-Paper-Conference.pdf#page=9) · [Figure and rule regressions](../../tests/python/test_cluster_cloc.py)
 
 ### LC-CLOC with latent confounding
 
-`learn_lccloc` returns the exact CI skeleton and unshielded AR1–AR3 contrasts. It examines all inclusion-minimal separators for each relevant pair. `independence_arcs` records the classifications that agree across those separators. `ambiguous_triplets` lists the differing observed classifications when they disagree. An observed contrast can come from a path outside the named triplet. The available orientations are the R0 arrowheads at singleton centers with an agreed conditional contrast. Other endpoints retain circles. [Technical report R-149, Definitions 2.1 and 3.3 and Algorithm 1](https://causalai.net/r149.pdf) · [Anand et al., NeurIPS 2026](https://openreview.net/forum?id=SoPlIu3TgX)
+`learn_lccloc` returns the exact CI skeleton and unshielded AR1–AR3 contrasts. It classifies each triplet using every inclusion-minimal separator of its endpoints, even when some of those separators are larger than the one in `separating_sets`. `independence_arcs` records the observed CI classification when it agrees across all these separators. `ambiguous_triplets` gives the set of classifications when they differ. These fields summarize the contrasts, and `separating_sets` still gives the first smallest separator. An observed contrast can come from a path outside the named triplet. The available orientations are the R0 arrowheads at singleton centers with an agreed conditional contrast. Other endpoints retain circles. [Technical report R-149, Definitions 2.1 and 3.3 and Algorithm 1](https://causalai.net/r149.pdf) · [Anand et al., NeurIPS 2026](https://openreview.net/forum?id=SoPlIu3TgX)
 
 ```python
 from causal_graph_algorithms import ClusterPartition, DAG, SeparationCIOracle, cluster_ci_oracle, learn_lccloc
@@ -107,6 +107,7 @@ from causal_graph_algorithms import ClusterPartition, DAG, SeparationCIOracle, c
 partition = ClusterPartition({"A": "a", "B": ("b1", "b2"), "C": "c", "D": "d"})
 micro = DAG.from_text("a -> b1; b1 -> d; d -> c; b2 -> c")
 result = learn_lccloc(partition, cluster_ci_oracle(partition, SeparationCIOracle(micro)))
+assert result.separating_sets["A", "C"] == ("B",)
 assert result.ambiguous_triplets["A", "B", "C"] == {
     "marginally_connecting", "never_connecting",
 }

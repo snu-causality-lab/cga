@@ -22,19 +22,13 @@ assert "D" not in restricted.topology.nodes
 
 ## Compare the Lean graph replays
 
-With CGA installed, run the comparison from its source root. Pass the
-[OCS fixture directory at `60a1b41`](https://github.com/snu-causality-lab/open-causal-science/tree/60a1b41ff7c0d9e28c0e64d6dd52fdef8f62d821/replay/fixtures)
-or a directory of fresh exports. The default run checks independence
-maps, ancestral instruments, and σ-separation.
+From the CGA source root, use the environment from [installation](../../README.md#install) and the checked-in OCS JSON fixtures. `PYTHONPATH` selects the source in the current checkout. [CGA `4fead60`](https://github.com/snu-causality-lab/cga/tree/4fead609adb1cf571601185df55a78595476c232) · [OCS fixtures at `60a1b41`](https://github.com/snu-causality-lab/open-causal-science/tree/60a1b41ff7c0d9e28c0e64d6dd52fdef8f62d821/replay/fixtures)
 
 ```sh
-python tests/compare_lean_graph_operations.py /path/to/open-causal-science/replay/fixtures
+PYTHONPATH=python/src python -B tests/compare_lean_graph_operations.py /path/to/open-causal-science/replay/fixtures
 ```
 
-Add `--chain-graphs` to include `chain-graphs.json`. The σ verdicts use
-CGA's public API. The comparison also checks one ordinary m-separation
-verdict on the cyclic graph with an internal function.
-[Lean exporters and proof scope](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/cga.md#compare-independence-maps-ancestral-instruments-and-σ-separation)
+The script reports 3 independence-map and 3 ancestral-instrument comparisons, plus 35 verdicts from the σ-separation fixture. The σ verdicts use the public API. One ordinary m-separation verdict on a cyclic graph uses an internal function. Add `--chain-graphs` for 20 more LWF and AMP separation or LWF minimal-separator checks. The OCS proof map also gives the commands for generating fresh JSON. [Lean exporters and proof scope](https://github.com/snu-causality-lab/open-causal-science/blob/60a1b41ff7c0d9e28c0e64d6dd52fdef8f62d821/docs/cga.md#compare-independence-maps-ancestral-instruments-and-σ-separation)
 
 ## Latent projection, ancestral marginalization and selection
 
@@ -53,6 +47,9 @@ projected = latent_projection(graph, ("X", "Y"))
 assert projected.topology.directed == {("X", "Y")}
 assert projected.topology.bidirected == {("X", "Y")}
 ```
+
+The two edges form a bow. Keep the directed–bidirected topology for
+serialization or projection queries. [Conversion limits](#topology-conversion-serialization-and-rendering)
 
 `ancestral_marginal_condition_transform(graph, conditioned=(), marginalized=())`
 implements Richardson–Spirtes's `G[S,L]` on an `AncestralGraph` or
@@ -88,7 +85,7 @@ reproduce Richardson–Spirtes Figures 9 and 13.
 | `directed_bidirected_to_endpoint_marked(graph)` | Converts raw directed–bidirected topology with at most one edge per pair to endpoint-marked topology. A bow raises `LossyConversionError`. |
 | `endpoint_marked_to_directed_bidirected(graph)` | Converts raw topology containing directed and bidirected edges. Circle marks and undirected edges raise `LossyConversionError`. |
 | `graph_to_canonical_json(graph)` and `graph_from_json(data)` | Round-trip raw topology with schema `cga.graph/1` in declared vertex order. Invalid data raises `SchemaError`. |
-| `graph_from_text(text, family=...)` and `graph_to_text(graph)` | Parse human-readable graph text into the specified raw topology and render it in canonical text form. |
+| `graph_from_text(text, family=...)` and `graph_to_text(graph)` | Parse with `family="directed-bidirected"` (the default) or `family="endpoint-marked"` and render in canonical text form. |
 | `graph_to_svg(graph)` | Deterministic SVG rendering for small supported graph views and raw topologies. |
 
 ## Ancestry and possible paths
@@ -156,6 +153,8 @@ implementation with repeated scans. DAG equivalence compares exact labels
 regardless of declaration order. Use `.topology` with the text, JSON, and
 SVG adapters. [IDA parent-set enumeration from a CPDAG](IDA.md)
 
+For directed graphs with feedback, use [cyclic d-Markov equivalence](CLAASSEN_DISCOVERY.md#cyclic-equivalence). The [σ-separation API](SIGMA_SEPARATION.md) checks individual graphical separation queries under its own criterion.
+
 ## GES operator validity
 
 `ges_insert_is_valid` and `ges_delete_is_valid` test candidate Insert and Delete
@@ -166,7 +165,7 @@ set `tails` of undirected neighbors of `Y` nonadjacent to `X`. The union of
 `Y` to `X`. Delete requires an undirected `X — Y` or directed `X → Y` edge
 and a subset `heads` of `N(Y,X)`. The nodes in `N(Y,X)` outside `heads`
 must form a clique.
-[Chickering (2002), Definitions 12–14 and Theorems 15 and 17](https://jmlr.org/papers/volume3/chickering02b/chickering02b.pdf#page=21)
+[Chickering (2002), Definitions 12–14 (PDF pp. 21–22)](https://jmlr.org/papers/volume3/chickering02b/chickering02b.pdf#page=21) · [Theorems 15 and 17](https://jmlr.org/papers/volume3/chickering02b/chickering02b.pdf#page=22)
 
 Each set argument accepts one label or an iterable of labels. A candidate with
 known vertices but incompatible edges or sets returns `False`. Unknown labels

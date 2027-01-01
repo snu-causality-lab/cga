@@ -16,7 +16,7 @@ each distinct nonempty symmetric difference between target sets and
 omits the isolated roots corresponding to empty differences, as in
 Figure 2. `controlled_soft_intervention_markov_equivalent` uses the
 same known targets for both DAGs.
-[Kocaoglu et al. (2019), Definition 3 and Theorem 2](https://proceedings.neurips.cc/paper/2019/file/c3d96fbd5b1b45096ff04c04038fff5d-Paper.pdf#page=6)
+[Kocaoglu et al. (2019), Definition 3](https://proceedings.neurips.cc/paper/2019/file/c3d96fbd5b1b45096ff04c04038fff5d-Paper.pdf#page=6) · [Theorem 2](https://proceedings.neurips.cc/paper/2019/file/c3d96fbd5b1b45096ff04c04038fff5d-Paper.pdf#page=7)
 
 ```python
 from causal_graph_algorithms import DAG, controlled_soft_intervention_markov_equivalent
@@ -30,7 +30,7 @@ assert not controlled_soft_intervention_markov_equivalent(
 
 ## Candidate targets with mechanism labels
 
-`psi_soft_intervention_mag(graph, observed=..., regimes=...)` takes an
+`psi_soft_intervention_mag(graph, observed=..., regimes=...)` takes a
 nonempty ordered iterable of mappings. Each mapping states the proposed
 target variables and their mechanism labels for that regime. An absent variable
 keeps its original mechanism. Labels may be strings or integers, and
@@ -38,7 +38,7 @@ are compared only within each variable. The F-nodes correspond to all
 pairs of distinct positions, so equal difference sets still have their
 separate comparison nodes. `psi_markov_equivalent` matches positions
 on both sides and returns `False` when the regime tuple lengths differ.
-[Jaber et al. (2020), Definitions 1 and 4 and Theorem 1](https://proceedings.neurips.cc/paper/2020/file/6cd9313ed34ef58bad3fdd504355e72c-Paper.pdf#page=4)
+[Jaber et al. (2020), Definition 1](https://proceedings.neurips.cc/paper/2020/file/6cd9313ed34ef58bad3fdd504355e72c-Paper.pdf#page=4) · [Definition 4](https://proceedings.neurips.cc/paper/2020/file/6cd9313ed34ef58bad3fdd504355e72c-Paper.pdf#page=5) · [Theorem 1](https://proceedings.neurips.cc/paper/2020/file/6cd9313ed34ef58bad3fdd504355e72c-Paper.pdf#page=6)
 
 ```python
 from causal_graph_algorithms import DAG, psi_markov_equivalent

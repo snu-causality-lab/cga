@@ -3,7 +3,7 @@
 Use these operations to check or find a sequence of covariate blocks for
 ordered treatments in a known DAG or ADMG. The
 [Jung–Park–Lee paper record](https://github.com/snu-causality-lab/open-causal-science/blob/main/docs/papers/jung-park-lee-2024-sequential-adjustment.md)
-documents the corrected criterion and its formalized scope.
+compares the published criterion with the [proposed revision](https://www.sanghacklee.me/ai-corrected/SAC_AI_corrected_2026-10-25.pdf) used here. The [publications page](https://www.sanghacklee.me/publications/) lists it as an unofficial AI-assisted correction awaiting author review.
 
 ## Public operations
 

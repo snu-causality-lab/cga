@@ -12,7 +12,7 @@ $$
 
 The probabilities are relative frequencies and the conditional expectations
 are cell means. This is the mean of the front-door functional in
-[Pearl (1995), Theorem 2 and Eq. (9)](https://ftp.cs.ucla.edu/pub/stat_ser/R218-B.pdf).
+[Pearl (1995), Theorem 2 and Eq. (9)](https://ftp.cs.ucla.edu/pub/stat_ser/R218-B.pdf#page=8).
 
 The caller assumes a causal graph in which the chosen mediators intercept
 all directed treatment–outcome paths, have no open back-door paths from the
